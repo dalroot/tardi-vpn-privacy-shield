@@ -1,0 +1,17 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Dependencies & Build
+node_modules/
+*.zip
+*.crx
+*.pem
+
+# Private / Handoff Docs
+HANDOFF.md
+FINANCIAL_REPORT.md
+.env
+.env.*

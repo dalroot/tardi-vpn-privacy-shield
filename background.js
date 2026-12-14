@@ -1,0 +1,518 @@
+importScripts("vendor/country-data.js");
+
+const DEFAULT_SETTINGS = {
+  enabled: true,
+  blockWebRTC: true,
+  spoofTimezone: true,
+  spoofLanguage: true,
+  spoofGeolocation: true,
+  hideConnection: true,
+  blockTrackers: true,
+  stripHeaders: true,
+  deepEngine: false,
+  whitelist: []
+};
+
+const TRACKER_DOMAINS = [
+  "google-analytics.com",
+  "click.googleanalytics.com",
+  "googletagmanager.com",
+  "googletagservices.com",
+  "doubleclick.net",
+  "googlesyndication.com",
+  "googleadservices.com",
+  "adservice.google.com",
+  "amazon-adsystem.com",
+  "adtago.s3.amazonaws.com",
+  "analyticsengine.s3.amazonaws.com",
+  "analytics.s3.amazonaws.com",
+  "advice-ads.s3.amazonaws.com",
+  "advertising-api-eu.amazon.com",
+  "aan.amazon.com",
+  "fls-na.amazon.com",
+  "media.net",
+  "adcolony.com",
+  "connect.facebook.net",
+  "pixel.facebook.com",
+  "an.facebook.com",
+  "ads.linkedin.com",
+  "analytics.pointdrive.linkedin.com",
+  "events.reddit.com",
+  "events.redditmedia.com",
+  "analytics.tiktok.com",
+  "ads-api.tiktok.com",
+  "ads-sg.tiktok.com",
+  "analytics-sg.tiktok.com",
+  "business-api.tiktok.com",
+  "ads.tiktok.com",
+  "log.byteoversea.com",
+  "ads-twitter.com",
+  "static.ads-twitter.com",
+  "ads-api.twitter.com",
+  "ads.pinterest.com",
+  "log.pinterest.com",
+  "trk.pinterest.com",
+  "ads.youtube.com",
+  "hotjar.com",
+  "clarity.ms",
+  "mouseflow.com",
+  "luckyorange.com",
+  "luckyorange.net",
+  "freshmarketer.com",
+  "stats.wp.com",
+  "mixpanel.com",
+  "segment.io",
+  "segment.com",
+  "amplitude.com",
+  "fullstory.com",
+  "criteo.com",
+  "criteo.net",
+  "taboola.com",
+  "outbrain.com",
+  "scorecardresearch.com",
+  "quantserve.com",
+  "mc.yandex.ru",
+  "sentry.io",
+  "sentry-cdn.com",
+  "getsentry.com",
+  "bugsnag.com",
+  "newrelic.com",
+  "nr-data.net",
+  "omtrdc.net",
+  "pubmatic.com",
+  "rubiconproject.com",
+  "openx.net",
+  "adnxs.com",
+  "teads.tv",
+  "moatads.com",
+  "imasdk.googleapis.com",
+  "innovid.com",
+  "spotxchange.com",
+  "springserve.com",
+  "an.yandex.ru",
+  "ads.yandex.ru"
+];
+
+const AD_URL_PATTERNS = [
+  "*/ads.js*",
+  "*/pagead.js*",
+  "*/adserver/*",
+  "*/banners/*",
+  "*/banner/*",
+  "*/bugsnag.min.js*",
+  "*/ads/gif/*",
+  "*/ads/static/*"
+];
+
+const TRACKING_QUERY_PARAMS = [
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_term",
+  "utm_content",
+  "fbclid",
+  "gclid",
+  "dclid",
+  "yclid",
+  "mc_cid",
+  "mc_eid",
+  "igshid",
+  "_ga"
+];
+
+const attachedTabs = new Set();
+
+function getLangForCountry(code) {
+  const iso = (code || "").toUpperCase();
+  const entry = self.COUNTRY_DATA && self.COUNTRY_DATA[iso];
+  if (entry) {
+    return {
+      primary: entry.primary,
+      list: entry.list,
+      header: entry.header
+    };
+  }
+  return {
+    primary: "en-US",
+    list: ["en-US", "en"],
+    header: "en-US,en;q=0.9"
+  };
+}
+
+function validateTimezone(tz, countryCode) {
+  const candidates = [
+    tz,
+    self.COUNTRY_DATA && self.COUNTRY_DATA[(countryCode || "").toUpperCase()]?.tz,
+    "UTC"
+  ];
+  for (const candidate of candidates) {
+    if (!candidate) continue;
+    try {
+      new Intl.DateTimeFormat("en-US", { timeZone: candidate });
+      return candidate;
+    } catch (_) {}
+  }
+  return "UTC";
+}
+
+function getUtcOffsetLabel(timeZone) {
+  try {
+    const part = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      timeZoneName: "shortOffset"
+    })
+      .formatToParts(new Date())
+      .find((p) => p.type === "timeZoneName");
+    if (!part || part.value === "GMT" || part.value === "UTC") return "UTC+00:00";
+    const m = part.value.match(/^GMT([+-])(\d{1,2})(?::?(\d{2}))?$/);
+    if (!m) return part.value;
+    return `UTC${m[1]}${m[2].padStart(2, "0")}:${(m[3] || "00").padStart(2, "0")}`;
+  } catch (_) {
+    return "";
+  }
+}
+
+async function fetchWithTimeout(url, timeoutMs = 4500) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { cache: "no-store", signal: controller.signal });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function fetchIpProfile() {
+  // Provider 1: ipwho.is
+  try {
+    const data = await fetchWithTimeout("https://ipwho.is/");
+    if (data && data.success && data.ip && data.country_code) {
+      const cc = data.country_code.toUpperCase();
+      const tz = validateTimezone(data.timezone && data.timezone.id, cc);
+      return {
+        ip: data.ip,
+        country: data.country || self.COUNTRY_DATA[cc]?.name || cc,
+        countryCode: cc,
+        city: data.city || "",
+        isp: (data.connection && (data.connection.isp || data.connection.org)) || "",
+        latitude: data.latitude ?? null,
+        longitude: data.longitude ?? null,
+        timezone: tz,
+        utcOffset: getUtcOffsetLabel(tz),
+        lang: getLangForCountry(cc),
+        provider: "ipwho.is",
+        updatedAt: Date.now()
+      };
+    }
+  } catch (_) {}
+
+  // Provider 2: ipapi.co
+  try {
+    const data2 = await fetchWithTimeout("https://ipapi.co/json/");
+    if (data2 && data2.ip && data2.country_code) {
+      const cc = data2.country_code.toUpperCase();
+      const tz = validateTimezone(data2.timezone, cc);
+      return {
+        ip: data2.ip,
+        country: data2.country_name || self.COUNTRY_DATA[cc]?.name || cc,
+        countryCode: cc,
+        city: data2.city || "",
+        isp: data2.org || "",
+        latitude: data2.latitude ?? null,
+        longitude: data2.longitude ?? null,
+        timezone: tz,
+        utcOffset: getUtcOffsetLabel(tz),
+        lang: getLangForCountry(cc),
+        provider: "ipapi.co",
+        updatedAt: Date.now()
+      };
+    }
+  } catch (_) {}
+
+  // Provider 3: ipinfo.io
+  const data3 = await fetchWithTimeout("https://ipinfo.io/json");
+  if (data3 && data3.ip && data3.country) {
+    const cc = data3.country.toUpperCase();
+    const tz = validateTimezone(data3.timezone, cc);
+    const [lat, lon] = typeof data3.loc === "string" ? data3.loc.split(",").map(Number) : [null, null];
+    return {
+      ip: data3.ip,
+      country: self.COUNTRY_DATA[cc]?.name || cc,
+      countryCode: cc,
+      city: data3.city || "",
+      isp: data3.org || "",
+      latitude: Number.isFinite(lat) ? lat : null,
+      longitude: Number.isFinite(lon) ? lon : null,
+      timezone: tz,
+      utcOffset: getUtcOffsetLabel(tz),
+      lang: getLangForCountry(cc),
+      provider: "ipinfo.io",
+      updatedAt: Date.now()
+    };
+  }
+
+  throw new Error("Could not detect exit IP profile");
+}
+
+async function applyWebRTCPolicy(settings) {
+  const policy = settings.enabled && settings.blockWebRTC
+    ? "disable_non_proxied_udp"
+    : "default";
+  await chrome.privacy.network.webRTCIPHandlingPolicy.set({ value: policy });
+
+  const harden = Boolean(settings.enabled && settings.blockTrackers);
+  try {
+    await chrome.privacy.network.networkPredictionEnabled.set({ value: !harden });
+    await chrome.privacy.websites.hyperlinkAuditingEnabled.set({ value: !harden });
+    if (chrome.privacy.websites.topicsEnabled) {
+      await chrome.privacy.websites.topicsEnabled.set({ value: !harden });
+    }
+    if (chrome.privacy.websites.fledgeEnabled) {
+      await chrome.privacy.websites.fledgeEnabled.set({ value: !harden });
+    }
+    if (chrome.privacy.websites.adMeasurementEnabled) {
+      await chrome.privacy.websites.adMeasurementEnabled.set({ value: !harden });
+    }
+  } catch (_) {}
+}
+
+async function applyDynamicNetworkRules(settings, profile) {
+  const LANG_RULE_ID = 1001;
+  const QUERY_RULE_ID = 1002;
+  const STRIP_CLIENT_DATA_ID = 1003;
+  const TRACKER_BASE_ID = 2000;
+  const URL_PATTERN_BASE_ID = 3000;
+
+  const removeRuleIds = [
+    LANG_RULE_ID,
+    QUERY_RULE_ID,
+    STRIP_CLIENT_DATA_ID,
+    ...TRACKER_DOMAINS.map((_, idx) => TRACKER_BASE_ID + idx),
+    ...AD_URL_PATTERNS.map((_, idx) => URL_PATTERN_BASE_ID + idx)
+  ];
+  const addRules = [];
+  const excludedInitiators = Array.isArray(settings.whitelist) && settings.whitelist.length > 0
+    ? settings.whitelist
+    : undefined;
+
+  if (settings.enabled && settings.spoofLanguage && profile && profile.lang) {
+    addRules.push({
+      id: LANG_RULE_ID,
+      priority: 1,
+      action: {
+        type: "modifyHeaders",
+        requestHeaders: [
+          {
+            header: "Accept-Language",
+            operation: "set",
+            value: profile.lang.header
+          }
+        ]
+      },
+      condition: {
+        urlFilter: "*",
+        resourceTypes: ["main_frame", "sub_frame", "xmlhttprequest", "ping", "other"],
+        ...(excludedInitiators ? { excludedInitiatorDomains: excludedInitiators } : {})
+      }
+    });
+  }
+
+  if (settings.enabled && settings.stripHeaders) {
+    addRules.push({
+      id: STRIP_CLIENT_DATA_ID,
+      priority: 1,
+      action: {
+        type: "modifyHeaders",
+        requestHeaders: [
+          { header: "X-Client-Data", operation: "remove" }
+        ]
+      },
+      condition: {
+        urlFilter: "*",
+        resourceTypes: ["main_frame", "sub_frame", "xmlhttprequest", "script", "ping", "other"],
+        ...(excludedInitiators ? { excludedInitiatorDomains: excludedInitiators } : {})
+      }
+    });
+  }
+
+  if (settings.enabled && settings.blockTrackers) {
+    addRules.push({
+      id: QUERY_RULE_ID,
+      priority: 1,
+      action: {
+        type: "redirect",
+        redirect: {
+          transform: {
+            queryTransform: {
+              removeParams: TRACKING_QUERY_PARAMS
+            }
+          }
+        }
+      },
+      condition: {
+        urlFilter: "*",
+        resourceTypes: ["main_frame", "sub_frame"],
+        ...(excludedInitiators ? { excludedInitiatorDomains: excludedInitiators } : {})
+      }
+    });
+
+    TRACKER_DOMAINS.forEach((domain, idx) => {
+      addRules.push({
+        id: TRACKER_BASE_ID + idx,
+        priority: 2,
+        action: { type: "block" },
+        condition: {
+          requestDomains: [domain],
+          resourceTypes: [
+            "script",
+            "xmlhttprequest",
+            "image",
+            "sub_frame",
+            "media",
+            "ping",
+            "other"
+          ],
+          ...(excludedInitiators ? { excludedInitiatorDomains: excludedInitiators } : {})
+        }
+      });
+    });
+
+    AD_URL_PATTERNS.forEach((pattern, idx) => {
+      addRules.push({
+        id: URL_PATTERN_BASE_ID + idx,
+        priority: 2,
+        action: { type: "block" },
+        condition: {
+          urlFilter: pattern,
+          resourceTypes: ["script", "image", "sub_frame", "xmlhttprequest", "other"],
+          ...(excludedInitiators ? { excludedInitiatorDomains: excludedInitiators } : {})
+        }
+      });
+    });
+  }
+
+  await chrome.declarativeNetRequest.updateDynamicRules({
+    removeRuleIds,
+    addRules
+  });
+}
+
+async function applyDebuggerToTab(tabId, settings, profile) {
+  const shouldAttach = settings.enabled && settings.deepEngine && profile;
+  if (!shouldAttach) {
+    if (attachedTabs.has(tabId)) {
+      attachedTabs.delete(tabId);
+      chrome.debugger.detach({ tabId }).catch(() => {});
+    }
+    return;
+  }
+
+  try {
+    if (!attachedTabs.has(tabId)) {
+      await chrome.debugger.attach({ tabId }, "1.3");
+      attachedTabs.add(tabId);
+    }
+    if (settings.spoofTimezone && profile.timezone) {
+      await chrome.debugger.sendCommand({ tabId }, "Emulation.setTimezoneOverride", {
+        timezoneId: profile.timezone
+      });
+    }
+    if (settings.spoofLanguage && profile.lang?.primary) {
+      await chrome.debugger.sendCommand({ tabId }, "Emulation.setLocaleOverride", {
+        locale: profile.lang.primary.replace("-", "_")
+      });
+    }
+    if (settings.spoofGeolocation && profile.latitude != null) {
+      await chrome.debugger.sendCommand({ tabId }, "Emulation.setGeolocationOverride", {
+        latitude: profile.latitude,
+        longitude: profile.longitude,
+        accuracy: 150
+      });
+    }
+  } catch (_) {
+    // Ignore chrome:// tabs or tabs already attached by another debugger
+  }
+}
+
+async function syncDebuggerTabs(settings, profile) {
+  const tabs = await chrome.tabs.query({});
+  for (const tab of tabs) {
+    if (!tab.id || !tab.url || !/^https?:/i.test(tab.url)) continue;
+    await applyDebuggerToTab(tab.id, settings, profile);
+  }
+}
+
+async function syncAll(forceIpRefresh = false) {
+  const stored = await chrome.storage.local.get(["settings", "profile"]);
+  const settings = { ...DEFAULT_SETTINGS, ...(stored.settings || {}) };
+  let profile = stored.profile || null;
+
+  if (forceIpRefresh || !profile || Date.now() - (profile.updatedAt || 0) > 45000) {
+    try {
+      profile = await fetchIpProfile();
+    } catch (e) {
+      // Keep previous profile if offline
+    }
+  }
+
+  await chrome.storage.local.set({ settings, profile });
+  await applyWebRTCPolicy(settings);
+  await applyDynamicNetworkRules(settings, profile);
+  await syncDebuggerTabs(settings, profile);
+  return { settings, profile };
+}
+
+chrome.debugger.onDetach.addListener((source) => {
+  if (source && source.tabId) {
+    attachedTabs.delete(source.tabId);
+  }
+});
+
+chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+  if (changeInfo.status === "loading" && tab.url && /^https?:/i.test(tab.url)) {
+    chrome.storage.local.get(["settings", "profile"]).then(({ settings, profile }) => {
+      const merged = { ...DEFAULT_SETTINGS, ...(settings || {}) };
+      if (merged.enabled && merged.deepEngine) {
+        applyDebuggerToTab(tabId, merged, profile);
+      }
+    });
+  }
+});
+
+chrome.runtime.onInstalled.addListener(() => {
+  chrome.alarms.create("refresh-vpn-profile", { periodInMinutes: 1 });
+  syncAll(true);
+});
+
+chrome.runtime.onStartup.addListener(() => {
+  chrome.alarms.create("refresh-vpn-profile", { periodInMinutes: 1 });
+  syncAll(true);
+});
+
+chrome.alarms.onAlarm.addListener((alarm) => {
+  if (alarm.name === "refresh-vpn-profile") {
+    syncAll(true);
+  }
+});
+
+chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+  if (msg && msg.type === "GET_STATE") {
+    syncAll(false).then(sendResponse);
+    return true;
+  }
+  if (msg && msg.type === "REFRESH_IP") {
+    syncAll(true).then(sendResponse);
+    return true;
+  }
+  if (msg && msg.type === "UPDATE_SETTINGS") {
+    chrome.storage.local.get(["settings"]).then(async ({ settings }) => {
+      const next = { ...DEFAULT_SETTINGS, ...(settings || {}), ...msg.settings };
+      await chrome.storage.local.set({ settings: next });
+      const state = await syncAll(false);
+      sendResponse(state);
+    });
+    return true;
+  }
+});

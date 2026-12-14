@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>TARDI</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Minimalist Top Bar -->
+    <header class="topbar">
+      <div class="topbar-spacer" aria-hidden="true"></div>
+      <div class="brand">
+        <span class="brand-name">TARDI</span>
+      </div>
+      <button id="siteBypassBtn" class="bypass-pill" title="Pause protection on current site" hidden>
+        <span class="bypass-dot"></span>
+        <span id="siteBypassLabel">Trust site</span>
+      </button>
+    </header>
+
+    <!-- Interactive TARDI Mascot Hero (Click TARDI to Toggle) -->
+    <section class="hero">
+      <button id="powerBtn" class="tardi-toggle off" aria-label="Toggle TARDI Protection" title="Click TARDI to toggle protection">
+        <img src="icons/tardi-logo-512.png" alt="TARDI" class="tardi-mascot" />
+      </button>
+      <div id="statusBadge" class="status-pill off">
+        <span class="status-dot"></span>
+        <span id="statusText">CHECKING</span>
+      </div>
+    </section>
+
+    <!-- Exit Node Card -->
+    <section class="card node-card">
+      <div class="node-main">
+        <div class="flag-box">
+          <img id="flagBadgeImg" class="flag-badge" alt="" hidden />
+        </div>
+        <div class="node-info">
+          <div class="node-country-row">
+            <span class="node-country" id="locVal">Detecting location...</span>
+            <span class="cc-badge" id="ccBadge">--</span>
+          </div>
+          <div class="node-ip-row">
+            <button id="copyIpBtn" class="ip-btn" title="Copy IP address">
+              <span class="ip-text" id="ipVal">—</span>
+              <svg viewBox="0 0 24 24" class="copy-icon" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+            </button>
+            <span class="isp-sep" aria-hidden="true">•</span>
+            <span class="isp-text" id="ispVal">—</span>
+          </div>
+        </div>
+        <button id="refreshBtn" class="icon-btn" title="Refresh Exit IP" aria-label="Refresh Exit IP">
+          <svg viewBox="0 0 24 24" class="refresh-icon" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <polyline points="21 3 21 9 15 9" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="node-meta">
+        <div class="meta-cell">
+          <div class="meta-top">
+            <span class="meta-label">Timezone</span>
+            <span class="utc-badge" id="utcVal"></span>
+          </div>
+          <span class="meta-value" id="tzVal">—</span>
+        </div>
+        <div class="meta-divider"></div>
+        <div class="meta-cell">
+          <span class="meta-label">Locale</span>
+          <span class="meta-value" id="langVal">—</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Collapsible Monochrome 4x2 Protection Modules -->
+    <section class="card accordion-card open" id="modulesCard">
+      <button type="button" class="accordion-trigger" id="modulesTrigger" aria-expanded="true">
+        <div class="trigger-left">
+          <span class="trigger-title">Protection Modules</span>
+        </div>
+        <div class="trigger-right">
+          <span class="count-text" id="shieldCount">0/8</span>
+          <svg viewBox="0 0 24 24" class="chevron" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </div>
+      </button>
+
+      <div class="accordion-body" id="modulesBody">
+        <div class="tile-grid">
+          <button type="button" class="tile" data-key="blockWebRTC" title="Force proxied UDP only">
+            <span class="tile-dot"></span>
+            <svg viewBox="0 0 24 24" class="tile-icon" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12.55a11 11 0 0 1 14.08 0" />
+              <path d="M1.42 9a16 16 0 0 1 21.16 0" />
+              <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+              <circle cx="12" cy="20" r="1" />
+            </svg>
+            <span class="tile-label">WebRTC<br/>Leak Block</span>
+          </button>
+
+          <button type="button" class="tile" data-key="spoofTimezone" title="Match exit node IANA zone">
+            <span class="tile-dot"></span>
+            <svg viewBox="0 0 24 24" class="tile-icon" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <polyline points="12 7 12 12 15 14" />
+            </svg>
+            <span class="tile-label">Timezone &amp;<br/>DST Sync</span>
+          </button>
+
+          <button type="button" class="tile" data-key="spoofLanguage" title="Sync navigator & Accept-Language">
+            <span class="tile-dot"></span>
+            <svg viewBox="0 0 24 24" class="tile-icon" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <path d="M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18z" />
+            </svg>
+            <span class="tile-label">Locale &amp;<br/>HTTP Header</span>
+          </button>
+
+          <button type="button" class="tile" data-key="spoofGeolocation" title="Align GPS coordinates to exit">
+            <span class="tile-dot"></span>
+            <svg viewBox="0 0 24 24" class="tile-icon" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
+            <span class="tile-label">Geolocation<br/>Spoof</span>
+          </button>
+
+          <button type="button" class="tile" data-key="hideConnection" title="Hide Network & Battery APIs">
+            <span class="tile-dot"></span>
+            <svg viewBox="0 0 24 24" class="tile-icon" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="7" y="7" width="10" height="10" rx="2" />
+              <path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3" />
+            </svg>
+            <span class="tile-label">Hardware &amp;<br/>Net Mask</span>
+          </button>
+
+          <button type="button" class="tile" data-key="blockTrackers" title="Block trackers & DNS prefetch">
+            <span class="tile-dot"></span>
+            <svg viewBox="0 0 24 24" class="tile-icon" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <line x1="5.6" y1="5.6" x2="18.4" y2="18.4" />
+            </svg>
+            <span class="tile-label">Ad, Tracker<br/>&amp; Prefetch</span>
+          </button>
+
+          <button type="button" class="tile" data-key="stripHeaders" title="Remove X-Client-Data variations">
+            <span class="tile-dot"></span>
+            <svg viewBox="0 0 24 24" class="tile-icon" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20V10" />
+              <path d="M18 20V4" />
+              <path d="M6 20v-4" />
+            </svg>
+            <span class="tile-label">Telemetry<br/>Header Strip</span>
+          </button>
+
+          <button type="button" class="tile" data-key="deepEngine" title="Native ServiceWorker override">
+            <span class="tile-dot"></span>
+            <svg viewBox="0 0 24 24" class="tile-icon" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="16 18 22 12 16 6" />
+              <polyline points="8 6 2 12 8 18" />
+            </svg>
+            <span class="tile-label">Deep Engine<br/>(CDP)</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Minimal Footer -->
+    <footer class="footer-bar">
+      <div class="footer-left">
+        <span class="footer-dot" id="footerDot"></span>
+        <span id="updatedVal">Synced just now</span>
+      </div>
+      <span class="footer-ver">v1.0</span>
+    </footer>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

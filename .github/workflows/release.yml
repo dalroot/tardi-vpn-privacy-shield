@@ -1,0 +1,37 @@
+name: Build Release ZIP
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Package Extension ZIP
+        run: |
+          zip -r tardi-vpn-privacy-shield.zip \
+            manifest.json \
+            background.js \
+            content_isolated.js \
+            content_main.js \
+            popup.html \
+            popup.css \
+            popup.js \
+            icons \
+            vendor \
+            LICENSE \
+            README.md
+
+      - name: Upload Release Asset
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: tardi-vpn-privacy-shield.zip

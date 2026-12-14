@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TARDI — Privacy Adaptation Engine</title>
+  <link rel="icon" type="image/png" href="assets/tardi-logo.png" />
+  <style>
+    :root {
+      --bg: #090c12;
+      --surface: #11151f;
+      --hairline: rgba(255, 255, 255, 0.08);
+      --text: #f4f4f5;
+      --muted: #9ca3af;
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.12);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 56px 24px 72px;
+    }
+    .hero {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 56px;
+    }
+    .logo-wrap {
+      width: 112px;
+      height: 112px;
+      border-radius: 28px;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      background: #080c14;
+      padding: 4px;
+      box-shadow: 0 0 40px rgba(16, 185, 129, 0.14);
+    }
+    .logo-wrap img {
+      width: 100%;
+      height: 100%;
+      border-radius: 24px;
+      object-fit: cover;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      padding: 5px 14px;
+      border-radius: 999px;
+    }
+    h1 {
+      font-size: clamp(32px, 5vw, 48px);
+      font-weight: 800;
+      letter-spacing: 1.4px;
+    }
+    .subtitle {
+      max-width: 600px;
+      color: var(--muted);
+      font-size: 16px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: var(--accent);
+      color: #052e1e;
+    }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--hairline);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+      margin-bottom: 48px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .card h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .card p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .install-box {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 16px;
+      padding: 24px;
+    }
+    .install-box h2 {
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+    .install-box ol {
+      padding-left: 20px;
+      color: var(--muted);
+      font-size: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .install-box code {
+      background: rgba(255, 255, 255, 0.06);
+      padding: 2px 6px;
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 12.5px;
+    }
+    .note {
+      margin-top: 14px;
+      font-size: 12.5px;
+      color: var(--muted);
+      border-top: 1px solid var(--hairline);
+      padding-top: 12px;
+    }
+    footer {
+      text-align: center;
+      margin-top: 48px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="hero">
+      <div class="logo-wrap">
+        <img src="assets/tardi-logo.png" alt="TARDI Mascot" />
+      </div>
+      <span class="badge">Manifest V3 • 248 Countries • Zero-Config Adaptation</span>
+      <h1>TARDI</h1>
+      <p class="subtitle">
+        Resilient Privacy Adaptation Engine for Chromium. Automatically detects your VPN exit IP and blends browser Timezone, DST, Locale, Geolocation, and WebRTC to match your exit node.
+      </p>
+      <div class="actions">
+        <a class="btn btn-primary" href="https://github.com/dalroot/tardi-vpn-privacy-shield/releases/latest" target="_blank" rel="noopener">Download Latest (.zip)</a>
+        <a class="btn btn-secondary" href="https://github.com/dalroot/tardi-vpn-privacy-shield" target="_blank" rel="noopener">View on GitHub</a>
+      </div>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <h3>WebRTC Leak Shield</h3>
+        <p>Enforces <code>disable_non_proxied_udp</code> and blocks STUN/TURN local IP discovery.</p>
+      </article>
+      <article class="card">
+        <h3>IANA Timezone &amp; Live DST</h3>
+        <p>Syncs <code>Intl.DateTimeFormat</code>, <code>Date</code> offsets, and Workers across all 248 ISO-3166 countries.</p>
+      </article>
+      <article class="card">
+        <h3>BCP-47 Locale &amp; Headers</h3>
+        <p>Aligns <code>navigator.languages</code> and HTTP <code>Accept-Language</code> headers with your exit node.</p>
+      </article>
+      <article class="card">
+        <h3>Geolocation &amp; Telemetry</h3>
+        <p>Spoofs Geolocation coordinates, masks Network/Battery APIs, and strips <code>X-Client-Data</code>.</p>
+      </article>
+      <article class="card">
+        <h3>Ad &amp; Tracker Blocking</h3>
+        <p>Blocks common tracking domains and disables DNS prefetching via Declarative Net Request.</p>
+      </article>
+      <article class="card">
+        <h3>Optional Deep Engine (CDP)</h3>
+        <p>Uses <code>chrome.debugger</code> for native <code>ServiceWorkerGlobalScope</code> emulation parity.</p>
+      </article>
+    </section>
+
+    <section id="install" class="install-box">
+      <h2>How to Install (Developer Mode)</h2>
+      <ol>
+        <li>Download the latest release ZIP or clone the repository from GitHub.</li>
+        <li>Extract the folder and open <code>chrome://extensions/</code> in Chrome or Brave.</li>
+        <li>Toggle <strong>Developer mode</strong> in the top-right corner.</li>
+        <li>Click <strong>Load unpacked</strong> and select the TARDI folder.</li>
+      </ol>
+      <p class="note">
+        <strong>Why not 1-click install from this page?</strong> Chromium security policies block direct extension installation from external websites. One-click installation becomes available automatically once TARDI is published on the <strong>Chrome Web Store</strong>.
+      </p>
+    </section>
+
+    <footer>
+      TARDI — Privacy Adaptation Engine • MIT License
+    </footer>
+  </main>
+</body>
+</html>
