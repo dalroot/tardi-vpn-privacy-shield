@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/tardi-banner.png" alt="TARDI — Privacy Adaptation Engine" width="100%" />
+  <img src="icons/tardi-logo-512.png" alt="TARDI — VPN Privacy Shield Mascot" width="120" />
 </p>
 
 <h1 align="center">TARDI — VPN Privacy Shield</h1>
@@ -29,7 +29,7 @@
 ## Preview
 
 <p align="center">
-  <img src="docs/assets/tardi-browser-preview.png" alt="TARDI Active in Chrome with Leak Diagnostic" width="100%" />
+  <img src="docs/assets/tardi-browser-preview.png" alt="TARDI Active in Chrome with Leak Diagnostic" width="720" />
 </p>
 
 ---
