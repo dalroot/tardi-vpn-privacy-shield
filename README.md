@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="icons/tardi-logo-512.png" alt="TARDI — VPN Privacy Shield Mascot" width="120" />
+  <img src="docs/assets/tardi-banner.png" alt="TARDI — Privacy Adaptation Engine" width="100%" />
 </p>
 
 <h1 align="center">TARDI — VPN Privacy Shield</h1>
@@ -14,6 +14,22 @@
   <img src="https://img.shields.io/badge/Countries-248%20ISO--3166-10b981?style=flat-square" alt="248 Countries" />
   <img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT License" />
   <img src="https://img.shields.io/badge/Zero%20Telemetry-Local%20Only-11151f?style=flat-square" alt="Zero Telemetry" />
+</p>
+
+<p align="center">
+  <a href="https://dalroot.github.io/tardi-vpn-privacy-shield/"><strong>Website</strong></a>
+  &nbsp;&middot;&nbsp;
+  <a href="https://github.com/dalroot/tardi-vpn-privacy-shield/releases/latest"><strong>Download Latest (.zip)</strong></a>
+  &nbsp;&middot;&nbsp;
+  <a href="#installation"><strong>Installation</strong></a>
+</p>
+
+---
+
+## Preview
+
+<p align="center">
+  <img src="docs/assets/tardi-popup.png" alt="TARDI Extension Popup" width="356" />
 </p>
 
 ---
