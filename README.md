@@ -29,7 +29,7 @@
 ## Preview
 
 <p align="center">
-  <img src="docs/assets/tardi-popup.png" alt="TARDI Extension Popup" width="356" />
+  <img src="docs/assets/tardi-browser-preview.png" alt="TARDI Active in Chrome with Leak Diagnostic" width="100%" />
 </p>
 
 ---
