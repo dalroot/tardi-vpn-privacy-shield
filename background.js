@@ -10,7 +10,23 @@ const DEFAULT_SETTINGS = {
   blockTrackers: true,
   stripHeaders: true,
   deepEngine: false,
-  whitelist: []
+  whitelist: [],
+  identity: {
+    enabled: true,
+    seed: "",
+    osProfile: "real",
+    spoofMediaDevices: true,
+    spoofFingerprint: true,
+    spoofHardware: true
+  },
+  proxy: {
+    enabled: false,
+    scheme: "socks5",
+    host: "127.0.0.1",
+    port: 10808,
+    username: "",
+    password: ""
+  }
 };
 
 const TRACKER_DOMAINS = [
@@ -121,6 +137,68 @@ const TRACKING_QUERY_PARAMS = [
 ];
 
 const attachedTabs = new Set();
+
+function generateIdentitySeed() {
+  const arr = new Uint32Array(1);
+  crypto.getRandomValues(arr);
+  return arr[0].toString(16).toUpperCase().padStart(8, "0");
+}
+
+function getUaPersona(osProfile) {
+  if (!osProfile || osProfile === "real") return null;
+  const uaMatch = (navigator.userAgent || "").match(/Chrome\/(\d+)/);
+  const major = uaMatch ? uaMatch[1] : "131";
+  const brands = [
+    { brand: "Chromium", version: major },
+    { brand: "Google Chrome", version: major },
+    { brand: "Not_A Brand", version: "24" }
+  ];
+  const fullVersionList = [
+    { brand: "Chromium", version: `${major}.0.0.0` },
+    { brand: "Google Chrome", version: `${major}.0.0.0` },
+    { brand: "Not_A Brand", version: "24.0.0.0" }
+  ];
+
+  if (osProfile === "windows") {
+    return {
+      userAgent: `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${major}.0.0.0 Safari/537.36`,
+      platform: "Win32",
+      secChUaPlatform: '"Windows"',
+      userAgentMetadata: {
+        brands,
+        fullVersionList,
+        platform: "Windows",
+        platformVersion: "15.0.0",
+        architecture: "x86",
+        model: "",
+        mobile: false,
+        bitness: "64",
+        wow64: false
+      }
+    };
+  }
+
+  if (osProfile === "macos") {
+    return {
+      userAgent: `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${major}.0.0.0 Safari/537.36`,
+      platform: "MacIntel",
+      secChUaPlatform: '"macOS"',
+      userAgentMetadata: {
+        brands,
+        fullVersionList,
+        platform: "macOS",
+        platformVersion: "14.5.0",
+        architecture: "arm",
+        model: "",
+        mobile: false,
+        bitness: "64",
+        wow64: false
+      }
+    };
+  }
+
+  return null;
+}
 
 function getLangForCountry(code) {
   const iso = (code || "").toUpperCase();
@@ -282,6 +360,7 @@ async function applyDynamicNetworkRules(settings, profile) {
   const LANG_RULE_ID = 1001;
   const QUERY_RULE_ID = 1002;
   const STRIP_CLIENT_DATA_ID = 1003;
+  const UA_RULE_ID = 1004;
   const TRACKER_BASE_ID = 2000;
   const URL_PATTERN_BASE_ID = 3000;
 
@@ -289,6 +368,7 @@ async function applyDynamicNetworkRules(settings, profile) {
     LANG_RULE_ID,
     QUERY_RULE_ID,
     STRIP_CLIENT_DATA_ID,
+    UA_RULE_ID,
     ...TRACKER_DOMAINS.map((_, idx) => TRACKER_BASE_ID + idx),
     ...AD_URL_PATTERNS.map((_, idx) => URL_PATTERN_BASE_ID + idx)
   ];
@@ -327,6 +407,28 @@ async function applyDynamicNetworkRules(settings, profile) {
         type: "modifyHeaders",
         requestHeaders: [
           { header: "X-Client-Data", operation: "remove" }
+        ]
+      },
+      condition: {
+        urlFilter: "*",
+        resourceTypes: ["main_frame", "sub_frame", "xmlhttprequest", "script", "ping", "other"],
+        ...(excludedInitiators ? { excludedInitiatorDomains: excludedInitiators } : {})
+      }
+    });
+  }
+
+  const uaPersona = settings.enabled && settings.identity?.enabled
+    ? getUaPersona(settings.identity.osProfile)
+    : null;
+  if (uaPersona) {
+    addRules.push({
+      id: UA_RULE_ID,
+      priority: 1,
+      action: {
+        type: "modifyHeaders",
+        requestHeaders: [
+          { header: "User-Agent", operation: "set", value: uaPersona.userAgent },
+          { header: "Sec-CH-UA-Platform", operation: "set", value: uaPersona.secChUaPlatform }
         ]
       },
       condition: {
@@ -431,6 +533,15 @@ async function applyDebuggerToTab(tabId, settings, profile) {
         accuracy: 150
       });
     }
+    const uaPersona = settings.identity?.enabled ? getUaPersona(settings.identity.osProfile) : null;
+    if (uaPersona) {
+      await chrome.debugger.sendCommand({ tabId }, "Emulation.setUserAgentOverride", {
+        userAgent: uaPersona.userAgent,
+        platform: uaPersona.platform,
+        acceptLanguage: settings.spoofLanguage && profile.lang?.header ? profile.lang.header : undefined,
+        userAgentMetadata: uaPersona.userAgentMetadata
+      });
+    }
   } catch (_) {
     // Ignore chrome:// tabs or tabs already attached by another debugger
   }
@@ -444,9 +555,76 @@ async function syncDebuggerTabs(settings, profile) {
   }
 }
 
+async function applyProxySettings(settings) {
+  if (!chrome.proxy || !chrome.proxy.settings) return;
+  const p = settings.proxy || {};
+  const port = Number(p.port);
+  const host = (p.host || "").trim();
+  const scheme = ["socks5", "https", "http"].includes(p.scheme) ? p.scheme : "socks5";
+
+  if (settings.enabled && p.enabled && host && port > 0 && port <= 65535) {
+    await chrome.proxy.settings.set({
+      value: {
+        mode: "fixed_servers",
+        rules: {
+          singleProxy: { scheme, host, port },
+          bypassList: ["localhost", "127.0.0.1", "::1"]
+        }
+      },
+      scope: "regular"
+    });
+  } else {
+    await chrome.proxy.settings.set({
+      value: { mode: "system" },
+      scope: "regular"
+    });
+  }
+}
+
+let cachedProxyAuth = { enabled: false, scheme: "socks5", username: "", password: "" };
+
+if (chrome.webRequest && chrome.webRequest.onAuthRequired) {
+  chrome.webRequest.onAuthRequired.addListener(
+    (details) => {
+      if (
+        details.isProxy &&
+        cachedProxyAuth.enabled &&
+        cachedProxyAuth.scheme !== "socks5" &&
+        cachedProxyAuth.username
+      ) {
+        return {
+          authCredentials: {
+            username: cachedProxyAuth.username,
+            password: cachedProxyAuth.password || ""
+          }
+        };
+      }
+      return {};
+    },
+    { urls: ["<all_urls>"] },
+    ["blocking"]
+  );
+}
+
 async function syncAll(forceIpRefresh = false) {
   const stored = await chrome.storage.local.get(["settings", "profile"]);
-  const settings = { ...DEFAULT_SETTINGS, ...(stored.settings || {}) };
+  const settings = {
+    ...DEFAULT_SETTINGS,
+    ...(stored.settings || {}),
+    identity: { ...DEFAULT_SETTINGS.identity, ...(stored.settings?.identity || {}) },
+    proxy: { ...DEFAULT_SETTINGS.proxy, ...(stored.settings?.proxy || {}) }
+  };
+  if (!settings.identity.seed) {
+    settings.identity.seed = generateIdentitySeed();
+  }
+  cachedProxyAuth = {
+    enabled: Boolean(settings.enabled && settings.proxy?.enabled),
+    scheme: settings.proxy?.scheme || "socks5",
+    username: settings.proxy?.username || "",
+    password: settings.proxy?.password || ""
+  };
+  await applyProxySettings(settings);
+
   let profile = stored.profile || null;
 
   if (forceIpRefresh || !profile || Date.now() - (profile.updatedAt || 0) > 45000) {
@@ -506,11 +684,28 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     syncAll(true).then(sendResponse);
     return true;
   }
+  if (msg && msg.type === "RESET_IDENTITY") {
+    chrome.storage.local.get(["settings"]).then(async ({ settings }) => {
+      const prev = {
+        ...DEFAULT_SETTINGS,
+        ...(settings || {}),
+        identity: { ...DEFAULT_SETTINGS.identity, ...(settings?.identity || {}) }
+      };
+      prev.identity.seed = generateIdentitySeed();
+      await chrome.storage.local.set({ settings: prev });
+      const state = await syncAll(false);
+      sendResponse(state);
+    });
+    return true;
+  }
   if (msg && msg.type === "UPDATE_SETTINGS") {
     chrome.storage.local.get(["settings"]).then(async ({ settings }) => {
-      const next = { ...DEFAULT_SETTINGS, ...(settings || {}), ...msg.settings };
+      const prev = { ...DEFAULT_SETTINGS, ...(settings || {}) };
+      const next = { ...prev, ...msg.settings };
+      const proxyChanged = Boolean(msg.settings && "proxy" in msg.settings) ||
+        (prev.enabled !== next.enabled && Boolean(next.proxy?.enabled));
       await chrome.storage.local.set({ settings: next });
-      const state = await syncAll(false);
+      const state = await syncAll(proxyChanged);
       sendResponse(state);
     });
     return true;

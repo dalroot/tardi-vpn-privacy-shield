@@ -57,6 +57,8 @@ Using a VPN alone only changes your IP address. Websites still fingerprint misma
 | **8. Deep Engine (Optional CDP)** | Native `ServiceWorkerGlobalScope` parity | Optional `chrome.debugger` emulation (`Emulation.setTimezoneOverride`, `setLocaleOverride`, `setGeolocationOverride`) for deep worker-level consistency |
 
 ### Additional Built-In Features
+- **Built-in Proxy Tunnel (SOCKS5 / HTTPS / HTTP):** Isolate browser traffic directly through a local V2Ray/Xray SOCKS5 endpoint (`127.0.0.1:10808`) or authenticated HTTPS/HTTP proxy (`webRequest.onAuthRequired`).
+- **Identity & Fingerprint Engine (`Reset Identity`):** Generates realistic, session-consistent **Media Devices** (`deviceId` / `groupId`), deterministic seeded **Canvas 2D / AudioContext** micro-perturbation, **Hardware (`cores` / `ram`)** tiers, and **OS Persona (`Real` / `Windows` / `macOS`)** with synchronized `User-Agent` & `Sec-CH-UA` Client Hints — rotatable in one click.
 - **Multi-Provider Exit IP Failover:** Queries `ipwho.is`, `ipapi.co`, and `ipinfo.io` with 4.5s timeout fallback and 45s smart caching + 1-minute background sync alarm.
 - **Per-Site Trust Whitelist:** Pause all TARDI overrides on any trusted domain in one click (`Trust <hostname>`).
 - **248-Country SVG Flag & Data Bundle:** Bundled offline `vendor/country-data.js` + `vendor/flag-icons/` (zero external asset requests).

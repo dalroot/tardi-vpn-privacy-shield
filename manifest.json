@@ -6,6 +6,9 @@
   "description": "Resilient privacy adaptation. Detects VPN exit IP, blocks WebRTC leaks, and syncs browser timezone, language, and geolocation.",
   "permissions": [
     "privacy",
+    "proxy",
+    "webRequest",
+    "webRequestAuthProvider",
     "storage",
     "alarms",
     "tabs",

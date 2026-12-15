@@ -34,6 +34,32 @@
     return null;
   }
 
+  function activeIdentity() {
+    loadFromDataset();
+    const id = cfg.settings?.identity;
+    if (cfg.settings?.enabled && id?.enabled && id?.seed) {
+      return id;
+    }
+    return null;
+  }
+
+  function hash32(str) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function hex64(seed, salt) {
+    let out = "";
+    for (let i = 0; i < 8; i++) {
+      out += hash32(`${seed}:${salt}:${i}`).toString(16).padStart(8, "0");
+    }
+    return out;
+  }
+
   // Mask patched functions so Function.prototype.toString returns [native code]
   const nativeToStringMap = new WeakMap();
   const origFnToString = Function.prototype.toString;
@@ -308,6 +334,279 @@
       }
       return origClearWatch(id);
     }, "clearWatch");
+  }
+
+  // --- Identity & Fingerprint: Hardware, User-Agent, MediaDevices, Canvas & Audio ---
+  const origHardwareConcurrency = Object.getOwnPropertyDescriptor(Navigator.prototype, "hardwareConcurrency")?.get;
+  const origDeviceMemory = Object.getOwnPropertyDescriptor(Navigator.prototype, "deviceMemory")?.get;
+  const origUserAgentGetter = Object.getOwnPropertyDescriptor(Navigator.prototype, "userAgent")?.get;
+  const origPlatformGetter = Object.getOwnPropertyDescriptor(Navigator.prototype, "platform")?.get;
+  const origUserAgentDataGetter = Object.getOwnPropertyDescriptor(Navigator.prototype, "userAgentData")?.get;
+
+  const HW_TIERS = [
+    [4, 8],
+    [8, 8],
+    [8, 16],
+    [12, 16],
+    [16, 16]
+  ];
+
+  function getHardwareTier(seed) {
+    return HW_TIERS[hash32(`${seed}:hw`) % HW_TIERS.length];
+  }
+
+  function getUaProfile(osProfile) {
+    if (!osProfile || osProfile === "real") return null;
+    const rawUa = origUserAgentGetter ? origUserAgentGetter.call(navigator) : "";
+    const major = (rawUa.match(/Chrome\/(\d+)/) || [])[1] || "131";
+    const fullVer = `${major}.0.0.0`;
+    const brands = [
+      { brand: "Chromium", version: major },
+      { brand: "Google Chrome", version: major },
+      { brand: "Not_A Brand", version: "24" }
+    ];
+    const fullVersionList = [
+      { brand: "Chromium", version: fullVer },
+      { brand: "Google Chrome", version: fullVer },
+      { brand: "Not_A Brand", version: "24.0.0.0" }
+    ];
+    if (osProfile === "windows") {
+      return {
+        userAgent: `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${major}.0.0.0 Safari/537.36`,
+        platform: "Win32",
+        chPlatform: "Windows",
+        chPlatformVersion: "15.0.0",
+        architecture: "x86",
+        brands,
+        fullVersionList,
+        uaFullVersion: fullVer
+      };
+    }
+    if (osProfile === "macos") {
+      return {
+        userAgent: `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${major}.0.0.0 Safari/537.36`,
+        platform: "MacIntel",
+        chPlatform: "macOS",
+        chPlatformVersion: "14.5.0",
+        architecture: "arm",
+        brands,
+        fullVersionList,
+        uaFullVersion: fullVer
+      };
+    }
+    return null;
+  }
+
+  Object.defineProperty(Navigator.prototype, "hardwareConcurrency", {
+    configurable: true,
+    get: maskNative(function () {
+      const id = activeIdentity();
+      if (id?.spoofHardware) return getHardwareTier(id.seed)[0];
+      return origHardwareConcurrency ? origHardwareConcurrency.call(this) : 8;
+    }, "get hardwareConcurrency")
+  });
+
+  if (origDeviceMemory) {
+    Object.defineProperty(Navigator.prototype, "deviceMemory", {
+      configurable: true,
+      get: maskNative(function () {
+        const id = activeIdentity();
+        if (id?.spoofHardware) return getHardwareTier(id.seed)[1];
+        return origDeviceMemory.call(this);
+      }, "get deviceMemory")
+    });
+  }
+
+  if (origUserAgentGetter) {
+    Object.defineProperty(Navigator.prototype, "userAgent", {
+      configurable: true,
+      get: maskNative(function () {
+        const id = activeIdentity();
+        const ua = id ? getUaProfile(id.osProfile) : null;
+        return ua ? ua.userAgent : origUserAgentGetter.call(this);
+      }, "get userAgent")
+    });
+  }
+
+  if (origPlatformGetter) {
+    Object.defineProperty(Navigator.prototype, "platform", {
+      configurable: true,
+      get: maskNative(function () {
+        const id = activeIdentity();
+        const ua = id ? getUaProfile(id.osProfile) : null;
+        return ua ? ua.platform : origPlatformGetter.call(this);
+      }, "get platform")
+    });
+  }
+
+  if (origUserAgentDataGetter) {
+    Object.defineProperty(Navigator.prototype, "userAgentData", {
+      configurable: true,
+      get: maskNative(function () {
+        const id = activeIdentity();
+        const ua = id ? getUaProfile(id.osProfile) : null;
+        if (!ua) return origUserAgentDataGetter.call(this);
+        const obj = {
+          brands: ua.brands,
+          mobile: false,
+          platform: ua.chPlatform,
+          toJSON: maskNative(() => ({
+            brands: ua.brands,
+            mobile: false,
+            platform: ua.chPlatform
+          }), "toJSON"),
+          getHighEntropyValues: maskNative(async (hints) => {
+            const res = {
+              brands: ua.brands,
+              mobile: false,
+              platform: ua.chPlatform
+            };
+            if (Array.isArray(hints)) {
+              if (hints.includes("architecture")) res.architecture = ua.architecture;
+              if (hints.includes("bitness")) res.bitness = "64";
+              if (hints.includes("model")) res.model = "";
+              if (hints.includes("platformVersion")) res.platformVersion = ua.chPlatformVersion;
+              if (hints.includes("uaFullVersion")) res.uaFullVersion = ua.uaFullVersion;
+              if (hints.includes("fullVersionList")) res.fullVersionList = ua.fullVersionList;
+              if (hints.includes("wow64")) res.wow64 = false;
+            }
+            return res;
+          }, "getHighEntropyValues")
+        };
+        return obj;
+      }, "get userAgentData")
+    });
+  }
+
+  // Realistic, seeded MediaDevices (not empty/blocked)
+  if (typeof MediaDevices !== "undefined" && MediaDevices.prototype.enumerateDevices) {
+    const origEnumerate = MediaDevices.prototype.enumerateDevices;
+    function makeDeviceInfo(kind, deviceId, groupId, label) {
+      const proto = typeof MediaDeviceInfo !== "undefined" ? MediaDeviceInfo.prototype : Object.prototype;
+      const info = Object.create(proto);
+      Object.defineProperties(info, {
+        deviceId: { value: deviceId, enumerable: true },
+        kind: { value: kind, enumerable: true },
+        label: { value: label, enumerable: true },
+        groupId: { value: groupId, enumerable: true },
+        toJSON: {
+          value: maskNative(() => ({ deviceId, kind, label, groupId }), "toJSON")
+        }
+      });
+      return info;
+    }
+
+    MediaDevices.prototype.enumerateDevices = maskNative(async function () {
+      const realList = await origEnumerate.call(this);
+      const id = activeIdentity();
+      if (!id?.spoofMediaDevices) return realList;
+
+      const hasLabels = Array.isArray(realList) && realList.some((d) => d && d.label);
+      const micGroup = hex64(id.seed, "micGrp");
+      const spkGroup = hex64(id.seed, "spkGrp");
+      const camGroup = hex64(id.seed, "camGrp");
+      const isMac = id.osProfile === "macos";
+
+      return [
+        makeDeviceInfo("audioinput", "default", micGroup, hasLabels ? (isMac ? "Default - MacBook Pro Microphone" : "Default - Microphone Array (Realtek Audio)") : ""),
+        makeDeviceInfo("audioinput", hex64(id.seed, "mic1"), micGroup, hasLabels ? (isMac ? "MacBook Pro Microphone (Built-in)" : "Microphone Array (Realtek High Definition Audio)") : ""),
+        makeDeviceInfo("videoinput", hex64(id.seed, "cam1"), camGroup, hasLabels ? (isMac ? "FaceTime HD Camera" : "Integrated Webcam (0c45:672e)") : ""),
+        makeDeviceInfo("audiooutput", "default", spkGroup, hasLabels ? (isMac ? "Default - MacBook Pro Speakers" : "Default - Speakers (Realtek Audio)") : ""),
+        makeDeviceInfo("audiooutput", hex64(id.seed, "spk1"), spkGroup, hasLabels ? (isMac ? "MacBook Pro Speakers (Built-in)" : "Speakers (Realtek High Definition Audio)") : "")
+      ];
+    }, "enumerateDevices");
+  }
+
+  // Deterministic seeded Canvas 2D micro-perturbation (consistent per session Seed)
+  function applySeedNoiseToPixels(data, w, h, seed) {
+    if (!data || data.length < 16) return;
+    const step = Math.max(4, Math.floor((data.length / 4) / 8) * 4);
+    for (let i = 0; i < 8; i++) {
+      const idx = ((hash32(`${seed}:px:${w}x${h}:${i}`) % Math.floor(data.length / 4)) * 4);
+      const ch = hash32(`${seed}:ch:${i}`) % 3;
+      const delta = (hash32(`${seed}:d:${i}`) & 1) ? 1 : -1;
+      const v = data[idx + ch];
+      if (v > 1 && v < 254) {
+        data[idx + ch] = v + delta;
+      }
+      if (idx + step < data.length) {
+        // no-op anchor to keep loop predictable
+      }
+    }
+  }
+
+  function makeSeededCanvasCopy(srcCanvas, seed) {
+    const w = srcCanvas.width;
+    const h = srcCanvas.height;
+    if (!w || !h) return null;
+    const copy = document.createElement("canvas");
+    copy.width = w;
+    copy.height = h;
+    const ctx = copy.getContext("2d");
+    if (!ctx) return null;
+    ctx.drawImage(srcCanvas, 0, 0);
+    const imgData = OrigGetImageData.call(ctx, 0, 0, w, h);
+    applySeedNoiseToPixels(imgData.data, w, h, seed);
+    ctx.putImageData(imgData, 0, 0);
+    return copy;
+  }
+
+  const OrigToDataURL = HTMLCanvasElement.prototype.toDataURL;
+  const OrigToBlob = HTMLCanvasElement.prototype.toBlob;
+  const OrigGetImageData = CanvasRenderingContext2D.prototype.getImageData;
+
+  HTMLCanvasElement.prototype.toDataURL = maskNative(function (...args) {
+    const id = activeIdentity();
+    if (id?.spoofFingerprint) {
+      try {
+        const copy = makeSeededCanvasCopy(this, id.seed);
+        if (copy) return OrigToDataURL.apply(copy, args);
+      } catch (_) {}
+    }
+    return OrigToDataURL.apply(this, args);
+  }, "toDataURL");
+
+  if (OrigToBlob) {
+    HTMLCanvasElement.prototype.toBlob = maskNative(function (cb, ...args) {
+      const id = activeIdentity();
+      if (id?.spoofFingerprint) {
+        try {
+          const copy = makeSeededCanvasCopy(this, id.seed);
+          if (copy) return OrigToBlob.call(copy, cb, ...args);
+        } catch (_) {}
+      }
+      return OrigToBlob.call(this, cb, ...args);
+    }, "toBlob");
+  }
+
+  CanvasRenderingContext2D.prototype.getImageData = maskNative(function (sx, sy, sw, sh, settings) {
+    const imgData = settings !== undefined
+      ? OrigGetImageData.call(this, sx, sy, sw, sh, settings)
+      : OrigGetImageData.call(this, sx, sy, sw, sh);
+    const id = activeIdentity();
+    if (id?.spoofFingerprint && imgData?.data) {
+      applySeedNoiseToPixels(imgData.data, sw || 0, sh || 0, id.seed);
+    }
+    return imgData;
+  }, "getImageData");
+
+  // Deterministic seeded AudioBuffer perturbation
+  if (typeof AudioBuffer !== "undefined" && AudioBuffer.prototype.getChannelData) {
+    const origGetChannelData = AudioBuffer.prototype.getChannelData;
+    const taintedAudioBuffers = new WeakSet();
+    AudioBuffer.prototype.getChannelData = maskNative(function (channel) {
+      const data = origGetChannelData.call(this, channel);
+      const id = activeIdentity();
+      if (id?.spoofFingerprint && data && data.length > 16 && !taintedAudioBuffers.has(this)) {
+        taintedAudioBuffers.add(this);
+        for (let i = 0; i < 6; i++) {
+          const idx = hash32(`${id.seed}:aud:${data.length}:${i}`) % data.length;
+          const sign = (hash32(`${id.seed}:as:${i}`) & 1) ? 1 : -1;
+          data[idx] = data[idx] + sign * 1e-7;
+        }
+      }
+      return data;
+    }, "getChannelData");
   }
 
   // Patch Blob-based Web Workers so Worker threads also inherit timezone & language spoofing

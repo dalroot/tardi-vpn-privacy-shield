@@ -559,3 +559,179 @@ body {
 .footer-ver {
   font-variant-numeric: tabular-nums;
 }
+
+/* Proxy Tunnel */
+.proxy-pill {
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--dim);
+  max-width: 150px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.proxy-pill.on {
+  color: var(--accent);
+}
+
+.proxy-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.scheme-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  padding: 3px;
+}
+
+.scheme-btn {
+  border: none;
+  background: transparent;
+  color: var(--dim);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 0;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.scheme-btn:hover {
+  color: var(--text);
+}
+
+.scheme-btn.active {
+  background: rgba(16, 185, 129, 0.16);
+  color: var(--accent);
+}
+
+.proxy-row {
+  display: flex;
+  gap: 6px;
+}
+
+.proxy-input {
+  width: 100%;
+  min-width: 0;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--hairline);
+  border-radius: 9px;
+  padding: 7px 9px;
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.proxy-input:focus {
+  border-color: rgba(16, 185, 129, 0.5);
+}
+
+.proxy-input.host {
+  flex: 1;
+}
+
+.proxy-input.port {
+  width: 78px;
+  flex-shrink: 0;
+}
+
+.proxy-hint {
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: var(--dim);
+}
+
+.proxy-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.proxy-btn {
+  flex: 1;
+  border-radius: 9px;
+  padding: 7px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: opacity 0.15s ease, background 0.15s ease;
+}
+
+.proxy-btn.primary {
+  background: var(--accent);
+  color: #052e1e;
+}
+
+.proxy-btn.primary:hover {
+  opacity: 0.92;
+}
+
+.proxy-btn.ghost {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: var(--hairline);
+  color: var(--muted);
+}
+
+.proxy-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Identity & Fingerprint */
+.identity-chips {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+
+.id-chip {
+  border: 1px solid var(--hairline);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--dim);
+  font-size: 10.5px;
+  font-weight: 500;
+  padding: 6px 4px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.id-chip.active {
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.35);
+  color: var(--accent);
+}
+
+.identity-seed-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.seed-label {
+  font-size: 11px;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.seed-label strong {
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.reset-id-btn {
+  flex: 0 0 auto;
+  padding: 6px 12px;
+}

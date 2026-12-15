@@ -77,6 +77,84 @@
       </div>
     </section>
 
+    <!-- Collapsible Proxy Tunnel -->
+    <section class="card accordion-card" id="proxyCard">
+      <button type="button" class="accordion-trigger" id="proxyTrigger" aria-expanded="false">
+        <div class="trigger-left">
+          <span class="trigger-title">Proxy Tunnel</span>
+        </div>
+        <div class="trigger-right">
+          <span class="proxy-pill" id="proxyStatusPill">Off</span>
+          <svg viewBox="0 0 24 24" class="chevron" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </div>
+      </button>
+
+      <div class="accordion-body" id="proxyBody">
+        <div class="proxy-form">
+          <div class="scheme-tabs" role="group" aria-label="Proxy protocol">
+            <button type="button" class="scheme-btn active" data-scheme="socks5">SOCKS5</button>
+            <button type="button" class="scheme-btn" data-scheme="https">HTTPS</button>
+            <button type="button" class="scheme-btn" data-scheme="http">HTTP</button>
+          </div>
+
+          <div class="proxy-row">
+            <input id="proxyHost" class="proxy-input host" type="text" placeholder="127.0.0.1" autocomplete="off" spellcheck="false" />
+            <input id="proxyPort" class="proxy-input port" type="number" min="1" max="65535" placeholder="10808" />
+          </div>
+
+          <div class="proxy-row" id="proxyAuthRow" hidden>
+            <input id="proxyUser" class="proxy-input" type="text" placeholder="Username (optional)" autocomplete="off" />
+            <input id="proxyPass" class="proxy-input" type="password" placeholder="Password" autocomplete="off" />
+          </div>
+
+          <p class="proxy-hint" id="proxyHint">For local V2Ray/Xray (127.0.0.1:10808). Chrome SOCKS5 has no auth.</p>
+
+          <div class="proxy-actions">
+            <button type="button" class="proxy-btn primary" id="proxyConnectBtn">Connect &amp; Sync IP</button>
+            <button type="button" class="proxy-btn ghost" id="proxyDisconnectBtn" disabled>Disconnect</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Collapsible Identity & Fingerprint -->
+    <section class="card accordion-card" id="identityCard">
+      <button type="button" class="accordion-trigger" id="identityTrigger" aria-expanded="false">
+        <div class="trigger-left">
+          <span class="trigger-title">Identity &amp; Fingerprint</span>
+        </div>
+        <div class="trigger-right">
+          <span class="proxy-pill" id="identityStatusPill">#--------</span>
+          <svg viewBox="0 0 24 24" class="chevron" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </div>
+      </button>
+
+      <div class="accordion-body" id="identityBody">
+        <div class="proxy-form">
+          <div class="scheme-tabs" role="group" aria-label="OS persona">
+            <button type="button" class="scheme-btn os-btn active" data-os="real">Real OS</button>
+            <button type="button" class="scheme-btn os-btn" data-os="windows">Windows</button>
+            <button type="button" class="scheme-btn os-btn" data-os="macos">macOS</button>
+          </div>
+
+          <div class="identity-chips">
+            <button type="button" class="id-chip active" data-idkey="spoofMediaDevices">Device ID</button>
+            <button type="button" class="id-chip active" data-idkey="spoofFingerprint">Canvas / Audio</button>
+            <button type="button" class="id-chip active" data-idkey="spoofHardware">Hardware</button>
+          </div>
+
+          <div class="identity-seed-row">
+            <span class="seed-label">Seed: <strong id="identitySeedVal">—</strong></span>
+            <button type="button" class="proxy-btn primary reset-id-btn" id="resetIdentityBtn">Reset Identity</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Collapsible Monochrome 4x2 Protection Modules -->
     <section class="card accordion-card open" id="modulesCard">
       <button type="button" class="accordion-trigger" id="modulesTrigger" aria-expanded="true">

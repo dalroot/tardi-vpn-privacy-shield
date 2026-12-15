@@ -12,6 +12,7 @@ const TOGGLE_KEYS = [
 let currentEnabled = true;
 let currentSettings = {};
 let currentWhitelist = [];
+let selectedScheme = "socks5";
 let activeHost = "";
 let lastIp = "";
 
@@ -100,6 +101,69 @@ function renderState(state) {
   document.getElementById("updatedVal").textContent = formatRelativeTime(profile?.updatedAt);
 
   renderBypassButton();
+  renderProxyState();
+  renderIdentityState();
+}
+
+function renderIdentityState() {
+  const id = currentSettings.identity || {};
+  const pill = document.getElementById("identityStatusPill");
+  const seedEl = document.getElementById("identitySeedVal");
+  const seed = id.seed || "--------";
+  const os = id.osProfile || "real";
+  const active = Boolean(currentEnabled && id.enabled);
+
+  pill.textContent = active ? `${os === "real" ? "Real" : os === "windows" ? "Win" : "Mac"} • #${seed.slice(0, 6)}` : "Paused";
+  pill.className = active ? "proxy-pill on" : "proxy-pill";
+  seedEl.textContent = `#${seed}`;
+
+  document.querySelectorAll(".os-btn[data-os]").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.os === os);
+  });
+
+  document.querySelectorAll(".id-chip[data-idkey]").forEach((chip) => {
+    const key = chip.dataset.idkey;
+    chip.classList.toggle("active", Boolean(id[key]));
+  });
+}
+
+function updateSchemeUI(scheme) {
+  selectedScheme = ["socks5", "https", "http"].includes(scheme) ? scheme : "socks5";
+  document.querySelectorAll(".scheme-btn[data-scheme]").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.scheme === selectedScheme);
+  });
+  const isSocks = selectedScheme === "socks5";
+  document.getElementById("proxyAuthRow").hidden = isSocks;
+  document.getElementById("proxyHint").textContent = isSocks
+    ? "For local V2Ray/Xray (127.0.0.1:10808). Chrome SOCKS5 has no auth."
+    : "Encrypted/Auth proxy supported via Chrome WebRequest.";
+}
+
+function renderProxyState() {
+  const p = currentSettings.proxy || {};
+  const pill = document.getElementById("proxyStatusPill");
+  const disconnectBtn = document.getElementById("proxyDisconnectBtn");
+  const active = Boolean(currentEnabled && p.enabled && p.host && p.port);
+
+  if (active) {
+    pill.textContent = `${(p.scheme || "socks5").toUpperCase()} • ${p.host}:${p.port}`;
+    pill.className = "proxy-pill on";
+    disconnectBtn.disabled = false;
+  } else {
+    pill.textContent = p.enabled && !currentEnabled ? "Paused" : "Off";
+    pill.className = "proxy-pill";
+    disconnectBtn.disabled = !p.enabled;
+  }
+
+  updateSchemeUI(p.scheme || "socks5");
+  const hostEl = document.getElementById("proxyHost");
+  const portEl = document.getElementById("proxyPort");
+  const userEl = document.getElementById("proxyUser");
+  const passEl = document.getElementById("proxyPass");
+  if (!hostEl.matches(":focus")) hostEl.value = p.host || "127.0.0.1";
+  if (!portEl.matches(":focus")) portEl.value = p.port || 10808;
+  if (!userEl.matches(":focus")) userEl.value = p.username || "";
+  if (!passEl.matches(":focus")) passEl.value = p.password || "";
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -140,6 +204,112 @@ document.addEventListener("DOMContentLoaded", () => {
     const trigger = document.getElementById("modulesTrigger");
     const isOpen = card.classList.toggle("open");
     trigger.setAttribute("aria-expanded", String(isOpen));
+  });
+
+  document.getElementById("proxyTrigger").addEventListener("click", () => {
+    const card = document.getElementById("proxyCard");
+    const trigger = document.getElementById("proxyTrigger");
+    const isOpen = card.classList.toggle("open");
+    trigger.setAttribute("aria-expanded", String(isOpen));
+  });
+
+  document.getElementById("identityTrigger").addEventListener("click", () => {
+    const card = document.getElementById("identityCard");
+    const trigger = document.getElementById("identityTrigger");
+    const isOpen = card.classList.toggle("open");
+    trigger.setAttribute("aria-expanded", String(isOpen));
+  });
+
+  document.querySelectorAll(".os-btn[data-os]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const prev = currentSettings.identity || {};
+      chrome.runtime.sendMessage(
+        {
+          type: "UPDATE_SETTINGS",
+          settings: {
+            identity: { ...prev, enabled: true, osProfile: btn.dataset.os }
+          }
+        },
+        renderState
+      );
+    });
+  });
+
+  document.querySelectorAll(".id-chip[data-idkey]").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const key = chip.dataset.idkey;
+      const prev = currentSettings.identity || {};
+      chrome.runtime.sendMessage(
+        {
+          type: "UPDATE_SETTINGS",
+          settings: {
+            identity: { ...prev, enabled: true, [key]: !Boolean(prev[key]) }
+          }
+        },
+        renderState
+      );
+    });
+  });
+
+  document.getElementById("resetIdentityBtn").addEventListener("click", () => {
+    const btn = document.getElementById("resetIdentityBtn");
+    btn.disabled = true;
+    btn.textContent = "Resetting...";
+    chrome.runtime.sendMessage({ type: "RESET_IDENTITY" }, (state) => {
+      renderState(state);
+      btn.disabled = false;
+      btn.textContent = "Reset Identity";
+    });
+  });
+
+  document.querySelectorAll(".scheme-btn[data-scheme]").forEach((btn) => {
+    btn.addEventListener("click", () => updateSchemeUI(btn.dataset.scheme));
+  });
+
+  document.getElementById("proxyConnectBtn").addEventListener("click", () => {
+    const host = document.getElementById("proxyHost").value.trim();
+    const port = Number(document.getElementById("proxyPort").value);
+    const username = document.getElementById("proxyUser").value.trim();
+    const password = document.getElementById("proxyPass").value;
+    if (!host || !port || port < 1 || port > 65535) return;
+
+    const btn = document.getElementById("proxyConnectBtn");
+    btn.disabled = true;
+    btn.textContent = "Connecting...";
+    chrome.runtime.sendMessage(
+      {
+        type: "UPDATE_SETTINGS",
+        settings: {
+          enabled: true,
+          proxy: {
+            enabled: true,
+            scheme: selectedScheme,
+            host,
+            port,
+            username,
+            password
+          }
+        }
+      },
+      (state) => {
+        renderState(state);
+        btn.disabled = false;
+        btn.textContent = "Connect & Sync IP";
+      }
+    );
+  });
+
+  document.getElementById("proxyDisconnectBtn").addEventListener("click", () => {
+    const prev = currentSettings.proxy || {};
+    chrome.runtime.sendMessage(
+      {
+        type: "UPDATE_SETTINGS",
+        settings: {
+          proxy: { ...prev, enabled: false }
+        }
+      },
+      renderState
+    );
   });
 
   document.getElementById("copyIpBtn").addEventListener("click", () => {
