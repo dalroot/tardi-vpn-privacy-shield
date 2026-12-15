@@ -17,7 +17,7 @@ const DEFAULT_SETTINGS = {
     osProfile: "real",
     spoofMediaDevices: true,
     spoofFingerprint: true,
-    spoofHardware: true
+    spoofHardware: false
   },
   proxy: {
     enabled: false,
@@ -393,7 +393,7 @@ async function applyDynamicNetworkRules(settings, profile) {
       },
       condition: {
         urlFilter: "*",
-        resourceTypes: ["main_frame", "sub_frame", "xmlhttprequest", "ping", "other"],
+        resourceTypes: ["main_frame", "sub_frame", "xmlhttprequest", "script", "ping", "other"],
         ...(excludedInitiators ? { excludedInitiatorDomains: excludedInitiators } : {})
       }
     });

@@ -340,6 +340,7 @@
   const origHardwareConcurrency = Object.getOwnPropertyDescriptor(Navigator.prototype, "hardwareConcurrency")?.get;
   const origDeviceMemory = Object.getOwnPropertyDescriptor(Navigator.prototype, "deviceMemory")?.get;
   const origUserAgentGetter = Object.getOwnPropertyDescriptor(Navigator.prototype, "userAgent")?.get;
+  const origAppVersionGetter = Object.getOwnPropertyDescriptor(Navigator.prototype, "appVersion")?.get;
   const origPlatformGetter = Object.getOwnPropertyDescriptor(Navigator.prototype, "platform")?.get;
   const origUserAgentDataGetter = Object.getOwnPropertyDescriptor(Navigator.prototype, "userAgentData")?.get;
 
@@ -425,6 +426,17 @@
         const ua = id ? getUaProfile(id.osProfile) : null;
         return ua ? ua.userAgent : origUserAgentGetter.call(this);
       }, "get userAgent")
+    });
+  }
+
+  if (origAppVersionGetter) {
+    Object.defineProperty(Navigator.prototype, "appVersion", {
+      configurable: true,
+      get: maskNative(function () {
+        const id = activeIdentity();
+        const ua = id ? getUaProfile(id.osProfile) : null;
+        return ua ? ua.userAgent.replace(/^Mozilla\//, "") : origAppVersionGetter.call(this);
+      }, "get appVersion")
     });
   }
 
