@@ -6,6 +6,7 @@
 
 <p align="center">
   <strong>Resilient Privacy Adaptation Engine for Chrome &amp; Chromium (Manifest V3)</strong><br />
+  <em>Inspired by the Tardigrade — tiny, resilient, and built to survive almost anything.</em><br />
   Auto-detects your VPN exit IP and blends your browser's Timezone, live DST, Locale, <code>Accept-Language</code>, Geolocation, and WebRTC policy with your exit node across <strong>248 countries</strong>.
 </p>
 
