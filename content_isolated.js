@@ -7,10 +7,13 @@
       next.settings = { ...(next.settings || {}), enabled: false };
     }
     const payload = JSON.stringify(next);
+    window.dispatchEvent(new CustomEvent("__vpn_shield_cfg", { detail: payload }));
     if (document.documentElement) {
       document.documentElement.dataset.vpnShieldCfg = payload;
+      setTimeout(() => {
+        if (document.documentElement) delete document.documentElement.dataset.vpnShieldCfg;
+      }, 0);
     }
-    window.dispatchEvent(new CustomEvent("__vpn_shield_cfg", { detail: payload }));
   }
 
   chrome.storage.local.get(["settings", "profile"]).then((data) => {

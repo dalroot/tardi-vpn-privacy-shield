@@ -1,13 +1,13 @@
 (() => {
-  if (window.__vpnShieldPatched) return;
-  window.__vpnShieldPatched = true;
-
   let cfg = { settings: {}, profile: null };
 
   function loadFromDataset() {
     try {
-      const raw = document.documentElement && document.documentElement.dataset.vpnShieldCfg;
-      if (raw) cfg = JSON.parse(raw);
+      const ds = document.documentElement && document.documentElement.dataset;
+      if (ds && ds.vpnShieldCfg) {
+        cfg = JSON.parse(ds.vpnShieldCfg);
+        delete ds.vpnShieldCfg;
+      }
     } catch (_) {}
   }
 
@@ -64,9 +64,12 @@
   // without exposing .prototype / arguments / caller leaks
   const nativeToStringMap = new WeakMap();
   const origFnToString = Function.prototype.toString;
-  function maskNative(fn, name) {
-    nativeToStringMap.set(fn, `function ${name}() { [native code] }`);
-    return fn;
+  function maskNative(fn, name, isCtor = false) {
+    const wrapped = isCtor
+      ? fn
+      : ({ [name](...args) { return fn.apply(this, args); } })[name];
+    nativeToStringMap.set(wrapped, `function ${name}() { [native code] }`);
+    return wrapped;
   }
   function makeNativeGetter(prop, origGetter, computeFn) {
     const getter = Object.getOwnPropertyDescriptor({
@@ -79,7 +82,7 @@
         return computeFn.call(this);
       }
     }, prop).get;
-    return maskNative(getter, `get ${prop}`);
+    return maskNative(getter, `get ${prop}`, true);
   }
   const patchedToString = {
     toString() {
@@ -160,7 +163,15 @@
   const explicitTzInstances = new WeakSet();
   const explicitLocaleInstances = new WeakSet();
 
-  function PatchedDateTimeFormat(locales, options) {
+  const PatchedDateTimeFormat = new Proxy(OrigDateTimeFormat, {
+    apply(target, thisArg, args) {
+      return createDateTimeFormat(args[0], args[1]);
+    },
+    construct(target, args) {
+      return createDateTimeFormat(args[0], args[1]);
+    }
+  });
+  function createDateTimeFormat(locales, options) {
     const tz = activeTimezone();
     const lang = activeLang();
     const hasExplicitLocale = locales !== undefined;
@@ -175,9 +186,7 @@
     if (hasExplicitLocale) explicitLocaleInstances.add(inst);
     return inst;
   }
-  PatchedDateTimeFormat.prototype = OrigDateTimeFormat.prototype;
-  PatchedDateTimeFormat.supportedLocalesOf = OrigDateTimeFormat.supportedLocalesOf.bind(OrigDateTimeFormat);
-  Intl.DateTimeFormat = maskNative(PatchedDateTimeFormat, "DateTimeFormat");
+  Intl.DateTimeFormat = maskNative(PatchedDateTimeFormat, "DateTimeFormat", true);
 
   Intl.DateTimeFormat.prototype.resolvedOptions = maskNative(function () {
     const res = origResolvedOptions.call(this);
@@ -192,16 +201,19 @@
   for (const ctorName of ["NumberFormat", "RelativeTimeFormat", "PluralRules", "Collator", "ListFormat"]) {
     const OrigCtor = Intl[ctorName];
     if (!OrigCtor) continue;
-    const Wrapped = maskNative(function (locales, options) {
-      const lang = activeLang();
-      const nextLocales = locales !== undefined ? locales : (lang ? lang.primary : undefined);
-      return new OrigCtor(nextLocales, options);
-    }, ctorName);
-    Wrapped.prototype = OrigCtor.prototype;
-    if (OrigCtor.supportedLocalesOf) {
-      Wrapped.supportedLocalesOf = OrigCtor.supportedLocalesOf.bind(OrigCtor);
-    }
-    Intl[ctorName] = Wrapped;
+    const Wrapped = new Proxy(OrigCtor, {
+      apply(target, thisArg, args) {
+        const lang = activeLang();
+        const nextLocales = args[0] !== undefined ? args[0] : (lang ? lang.primary : undefined);
+        return new target(nextLocales, args[1]);
+      },
+      construct(target, args) {
+        const lang = activeLang();
+        const nextLocales = args[0] !== undefined ? args[0] : (lang ? lang.primary : undefined);
+        return new target(nextLocales, args[1]);
+      }
+    });
+    Intl[ctorName] = maskNative(Wrapped, ctorName, true);
   }
 
   Date.prototype.getTimezoneOffset = maskNative(function () {
@@ -645,14 +657,16 @@
   const blobPartsMap = new WeakMap();
   const urlToBlobMap = new Map();
 
-  window.Blob = maskNative(function (parts, options) {
-    const b = new OrigBlob(parts, options);
-    if (Array.isArray(parts) && parts.every((p) => typeof p === "string")) {
-      blobPartsMap.set(b, { parts, options });
+  window.Blob = maskNative(new Proxy(OrigBlob, {
+    construct(target, args, newTarget) {
+      const b = Reflect.construct(target, args, newTarget);
+      const parts = args[0];
+      if (Array.isArray(parts) && parts.every((p) => typeof p === "string")) {
+        blobPartsMap.set(b, { parts, options: args[1] });
+      }
+      return b;
     }
-    return b;
-  }, "Blob");
-  window.Blob.prototype = OrigBlob.prototype;
+  }), "Blob", true);
 
   URL.createObjectURL = maskNative(function (obj) {
     const url = OrigCreateObjectURL(obj);
@@ -726,18 +740,20 @@
     })();\n`;
   }
 
-  window.Worker = maskNative(function (scriptURL, options) {
-    loadFromDataset();
-    if (typeof scriptURL === "string" && urlToBlobMap.has(scriptURL)) {
-      const prelude = buildWorkerPrelude();
-      if (prelude) {
-        const { parts, options: bOpts } = urlToBlobMap.get(scriptURL);
-        const patchedBlob = new OrigBlob([prelude, ...parts], bOpts || { type: "application/javascript" });
-        const patchedUrl = OrigCreateObjectURL(patchedBlob);
-        return new OrigWorker(patchedUrl, options);
+  window.Worker = maskNative(new Proxy(OrigWorker, {
+    construct(target, args, newTarget) {
+      loadFromDataset();
+      const [scriptURL, options] = args;
+      if (typeof scriptURL === "string" && urlToBlobMap.has(scriptURL)) {
+        const prelude = buildWorkerPrelude();
+        if (prelude) {
+          const { parts, options: bOpts } = urlToBlobMap.get(scriptURL);
+          const patchedBlob = new OrigBlob([prelude, ...parts], bOpts || { type: "application/javascript" });
+          const patchedUrl = OrigCreateObjectURL(patchedBlob);
+          return Reflect.construct(target, [patchedUrl, options], newTarget);
+        }
       }
+      return Reflect.construct(target, args, newTarget);
     }
-    return new OrigWorker(scriptURL, options);
-  }, "Worker");
-  window.Worker.prototype = OrigWorker.prototype;
+  }), "Worker", true);
 })();
