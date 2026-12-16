@@ -61,18 +61,35 @@
   }
 
   // Mask patched functions so Function.prototype.toString returns [native code]
+  // without exposing .prototype / arguments / caller leaks
   const nativeToStringMap = new WeakMap();
   const origFnToString = Function.prototype.toString;
   function maskNative(fn, name) {
     nativeToStringMap.set(fn, `function ${name}() { [native code] }`);
     return fn;
   }
-  Function.prototype.toString = maskNative(function () {
-    if (nativeToStringMap.has(this)) {
-      return nativeToStringMap.get(this);
+  function makeNativeGetter(prop, origGetter, computeFn) {
+    const getter = Object.getOwnPropertyDescriptor({
+      get [prop]() {
+        if (origGetter) {
+          const realVal = origGetter.call(this);
+          return computeFn.call(this, realVal);
+        }
+        if (!(this instanceof Navigator)) throw new TypeError("Illegal invocation");
+        return computeFn.call(this);
+      }
+    }, prop).get;
+    return maskNative(getter, `get ${prop}`);
+  }
+  const patchedToString = {
+    toString() {
+      if (nativeToStringMap.has(this)) {
+        return nativeToStringMap.get(this);
+      }
+      return origFnToString.call(this);
     }
-    return origFnToString.call(this);
-  }, "toString");
+  }.toString;
+  Function.prototype.toString = maskNative(patchedToString, "toString");
 
   const OrigDateTimeFormat = Intl.DateTimeFormat;
   const origResolvedOptions = OrigDateTimeFormat.prototype.resolvedOptions;
@@ -248,28 +265,28 @@
 
   Object.defineProperty(Navigator.prototype, "language", {
     configurable: true,
-    get: maskNative(function () {
+    get: makeNativeGetter("language", origLanguageGetter, (realVal) => {
       const lang = activeLang();
-      return lang ? lang.primary : (origLanguageGetter ? origLanguageGetter.call(this) : "en-US");
-    }, "get language")
+      return lang ? lang.primary : (realVal ?? "en-US");
+    })
   });
 
   Object.defineProperty(Navigator.prototype, "languages", {
     configurable: true,
-    get: maskNative(function () {
+    get: makeNativeGetter("languages", origLanguagesGetter, (realVal) => {
       const lang = activeLang();
       if (lang) return Object.freeze([...lang.list]);
-      return origLanguagesGetter ? origLanguagesGetter.call(this) : Object.freeze(["en-US", "en"]);
-    }, "get languages")
+      return realVal ?? Object.freeze(["en-US", "en"]);
+    })
   });
 
   Object.defineProperty(Navigator.prototype, "connection", {
     configurable: true,
-    get: maskNative(function () {
+    get: makeNativeGetter("connection", origConnectionGetter, (realVal) => {
       loadFromDataset();
       if (cfg.settings?.enabled && cfg.settings?.hideConnection) return undefined;
-      return origConnectionGetter ? origConnectionGetter.call(this) : undefined;
-    }, "get connection")
+      return realVal;
+    })
   });
 
   if (Navigator.prototype.getBattery) {
@@ -400,64 +417,64 @@
 
   Object.defineProperty(Navigator.prototype, "hardwareConcurrency", {
     configurable: true,
-    get: maskNative(function () {
+    get: makeNativeGetter("hardwareConcurrency", origHardwareConcurrency, (realVal) => {
       const id = activeIdentity();
       if (id?.spoofHardware) return getHardwareTier(id.seed)[0];
-      return origHardwareConcurrency ? origHardwareConcurrency.call(this) : 8;
-    }, "get hardwareConcurrency")
+      return realVal ?? 8;
+    })
   });
 
   if (origDeviceMemory) {
     Object.defineProperty(Navigator.prototype, "deviceMemory", {
       configurable: true,
-      get: maskNative(function () {
+      get: makeNativeGetter("deviceMemory", origDeviceMemory, (realVal) => {
         const id = activeIdentity();
         if (id?.spoofHardware) return getHardwareTier(id.seed)[1];
-        return origDeviceMemory.call(this);
-      }, "get deviceMemory")
+        return realVal;
+      })
     });
   }
 
   if (origUserAgentGetter) {
     Object.defineProperty(Navigator.prototype, "userAgent", {
       configurable: true,
-      get: maskNative(function () {
+      get: makeNativeGetter("userAgent", origUserAgentGetter, (realVal) => {
         const id = activeIdentity();
         const ua = id ? getUaProfile(id.osProfile) : null;
-        return ua ? ua.userAgent : origUserAgentGetter.call(this);
-      }, "get userAgent")
+        return ua ? ua.userAgent : realVal;
+      })
     });
   }
 
   if (origAppVersionGetter) {
     Object.defineProperty(Navigator.prototype, "appVersion", {
       configurable: true,
-      get: maskNative(function () {
+      get: makeNativeGetter("appVersion", origAppVersionGetter, (realVal) => {
         const id = activeIdentity();
         const ua = id ? getUaProfile(id.osProfile) : null;
-        return ua ? ua.userAgent.replace(/^Mozilla\//, "") : origAppVersionGetter.call(this);
-      }, "get appVersion")
+        return ua ? ua.userAgent.replace(/^Mozilla\//, "") : realVal;
+      })
     });
   }
 
   if (origPlatformGetter) {
     Object.defineProperty(Navigator.prototype, "platform", {
       configurable: true,
-      get: maskNative(function () {
+      get: makeNativeGetter("platform", origPlatformGetter, (realVal) => {
         const id = activeIdentity();
         const ua = id ? getUaProfile(id.osProfile) : null;
-        return ua ? ua.platform : origPlatformGetter.call(this);
-      }, "get platform")
+        return ua ? ua.platform : realVal;
+      })
     });
   }
 
   if (origUserAgentDataGetter) {
     Object.defineProperty(Navigator.prototype, "userAgentData", {
       configurable: true,
-      get: maskNative(function () {
+      get: makeNativeGetter("userAgentData", origUserAgentDataGetter, (realVal) => {
         const id = activeIdentity();
         const ua = id ? getUaProfile(id.osProfile) : null;
-        if (!ua) return origUserAgentDataGetter.call(this);
+        if (!ua) return realVal;
         const obj = {
           brands: ua.brands,
           mobile: false,
@@ -486,7 +503,7 @@
           }, "getHighEntropyValues")
         };
         return obj;
-      }, "get userAgentData")
+      })
     });
   }
 
