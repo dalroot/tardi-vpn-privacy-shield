@@ -1,227 +1,724 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en" dir="ltr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TARDI — Privacy Adaptation Engine</title>
-  <link rel="icon" type="image/png" href="assets/tardi-logo.png" />
-  <style>
-    :root {
-      --bg: #090c12;
-      --surface: #11151f;
-      --hairline: rgba(255, 255, 255, 0.08);
-      --text: #f4f4f5;
-      --muted: #9ca3af;
-      --accent: #10b981;
-      --accent-soft: rgba(16, 185, 129, 0.12);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-    }
-    .container {
-      max-width: 920px;
-      margin: 0 auto;
-      padding: 56px 24px 72px;
-    }
-    .hero {
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 18px;
-      margin-bottom: 56px;
-    }
-    .logo-wrap {
-      width: 112px;
-      height: 112px;
-      border-radius: 28px;
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      background: #080c14;
-      padding: 4px;
-      box-shadow: 0 0 40px rgba(16, 185, 129, 0.14);
-    }
-    .logo-wrap img {
-      width: 100%;
-      height: 100%;
-      border-radius: 24px;
-      object-fit: cover;
-    }
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--accent);
-      background: var(--accent-soft);
-      border: 1px solid rgba(16, 185, 129, 0.25);
-      padding: 5px 14px;
-      border-radius: 999px;
-    }
-    h1 {
-      font-size: clamp(32px, 5vw, 48px);
-      font-weight: 800;
-      letter-spacing: 1.4px;
-    }
-    .subtitle {
-      max-width: 600px;
-      color: var(--muted);
-      font-size: 16px;
-    }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 12px;
-      margin-top: 8px;
-    }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 12px 22px;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 600;
-      text-decoration: none;
-      transition: transform 0.15s ease, opacity 0.15s ease;
-    }
-    .btn:hover { transform: translateY(-1px); }
-    .btn-primary {
-      background: var(--accent);
-      color: #052e1e;
-    }
-    .btn-secondary {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--hairline);
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 16px;
-      margin-bottom: 48px;
-    }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-      border-radius: 16px;
-      padding: 20px;
-    }
-    .card h3 {
-      font-size: 15px;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-    .card p {
-      font-size: 13px;
-      color: var(--muted);
-    }
-    .install-box {
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-      border-radius: 16px;
-      padding: 24px;
-    }
-    .install-box h2 {
-      font-size: 18px;
-      margin-bottom: 10px;
-    }
-    .install-box ol {
-      padding-left: 20px;
-      color: var(--muted);
-      font-size: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .install-box code {
-      background: rgba(255, 255, 255, 0.06);
-      padding: 2px 6px;
-      border-radius: 6px;
-      color: var(--text);
-      font-size: 12.5px;
-    }
-    .note {
-      margin-top: 14px;
-      font-size: 12.5px;
-      color: var(--muted);
-      border-top: 1px solid var(--hairline);
-      padding-top: 12px;
-    }
-    footer {
-      text-align: center;
-      margin-top: 48px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TARDI — Privacy Adaptation Engine</title>
+<meta name="description" content="TARDI detects your VPN exit and blends timezone, locale, geolocation and WebRTC to match it. Zero-config privacy adaptation for Chromium.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Vazirmatn:wght@400;500;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#05080d; --bg2:#080d14; --panel:#0b1220; --panel2:#0e1728;
+  --line:rgba(148,184,214,.14); --line2:rgba(148,184,214,.26);
+  --text:#f2f7f5; --muted:#93a7b8; --faint:#64798c;
+  --green:#1fe38c; --green2:#0bbf74; --mint:#8affc9; --blue:#5db9ff;
+  --amber:#ffc857; --red:#ff7070;
+  --r-lg:26px; --r-md:18px; --r-sm:13px;
+  --shadow:0 40px 100px rgba(0,0,0,.6),0 0 0 1px rgba(31,227,140,.07),0 0 120px rgba(31,227,140,.10);
+  --font:"Inter",system-ui,sans-serif;
+  --display:"Space Grotesk","Inter",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+html[dir="rtl"]{--font:"Vazirmatn","Inter",system-ui,sans-serif;--display:"Vazirmatn",system-ui,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:
+  radial-gradient(1000px 560px at 85% -12%,rgba(31,227,140,.15),transparent 62%),
+  radial-gradient(820px 520px at -12% 18%,rgba(93,185,255,.10),transparent 60%),
+  radial-gradient(700px 700px at 50% 115%,rgba(31,227,140,.07),transparent 60%),
+  linear-gradient(180deg,var(--bg),var(--bg2) 55%,#03060a);
+  color:var(--text);font-family:var(--font);overflow-x:hidden;line-height:1.55}
+::selection{background:rgba(31,227,140,.35)}
+a{color:inherit}
+button{font-family:inherit}
+.wrap{width:min(1200px,calc(100% - 48px));margin:0 auto}
+.aurora{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.55;
+  background-image:linear-gradient(rgba(138,255,201,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(138,255,201,.04) 1px,transparent 1px);
+  background-size:56px 56px;
+  -webkit-mask-image:radial-gradient(ellipse 95% 62% at 50% 0%,#000 25%,transparent 78%);
+  mask-image:radial-gradient(ellipse 95% 62% at 50% 0%,#000 25%,transparent 78%)}
+main,header.site,footer{position:relative;z-index:1}
+svg.ico{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- Header (always LTR) ---------- */
+header.site{position:sticky;top:0;z-index:50;direction:ltr;backdrop-filter:blur(18px) saturate(1.4);background:rgba(5,8,13,.72);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:26px;padding:13px 0}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;margin-right:auto}
+.brand img{width:40px;height:40px;border-radius:12px;border:1px solid var(--line2);background:#06110c;object-fit:contain;padding:3px}
+.brand-name{font-family:var(--display);font-weight:700;letter-spacing:.3em;font-size:17px;line-height:1.1}
+.brand-sub{display:block;letter-spacing:.04em;font-weight:500;color:var(--muted);font-size:11px;font-family:var(--font)}
+.nav-links{display:flex;gap:24px;align-items:center}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:14.5px;font-weight:550;transition:color .18s}
+.nav-links a:hover{color:var(--mint)}
+.lang-switch{display:flex;border:1px solid var(--line2);border-radius:999px;padding:3px;background:rgba(14,23,40,.8)}
+.lang-switch button{border:0;background:transparent;color:var(--muted);font-weight:700;font-size:13px;padding:6px 14px;border-radius:999px;cursor:pointer;transition:.18s;min-height:32px}
+.lang-switch button.active{background:linear-gradient(135deg,var(--mint),var(--green2));color:#02130a}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border-radius:999px;padding:13px 24px;font-weight:750;text-decoration:none;border:1px solid transparent;transition:transform .18s,box-shadow .18s,border-color .18s,color .18s;cursor:pointer;font-size:15px;white-space:nowrap}
+.btn svg.ico{width:17px;height:17px}
+.btn-primary{background:linear-gradient(135deg,var(--mint),var(--green2));color:#02130a;box-shadow:0 14px 36px rgba(31,227,140,.26)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 20px 46px rgba(31,227,140,.36)}
+.btn-ghost{background:rgba(14,23,40,.65);border-color:var(--line2);color:var(--text)}
+.btn-ghost:hover{border-color:var(--green);color:var(--mint);transform:translateY(-2px)}
+.btn-sm{padding:10px 19px;font-size:14px}
+
+/* ---------- Hero ---------- */
+.hero{display:grid;grid-template-columns:1.04fr .96fr;gap:60px;align-items:center;padding:76px 0 60px}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;border:1px solid rgba(31,227,140,.32);background:rgba(31,227,140,.07);color:var(--mint);border-radius:999px;padding:7px 15px;font-size:13px;font-weight:650}
+.eyebrow .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(31,227,140,.55);animation:pulse 2.2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(31,227,140,0)}100%{box-shadow:0 0 0 0 rgba(31,227,140,0)}}
+h1{font-family:var(--display);font-size:clamp(44px,5.6vw,74px);line-height:1.04;letter-spacing:-.03em;margin:24px 0 20px;font-weight:700}
+html[dir="rtl"] h1{letter-spacing:0;line-height:1.25;font-weight:900}
+h1 .blend{background:linear-gradient(94deg,var(--mint),var(--green) 52%,var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{font-size:18.5px;line-height:1.72;color:#c2d3df;max-width:35em;margin:0 0 32px}
+.lede b{color:#fff;font-weight:750}
+.cta{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:36px}
+.stats{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:0;border-top:1px solid var(--line);padding-top:24px}
+.stat{padding-inline-end:34px;margin-inline-end:34px;border-inline-end:1px solid var(--line)}
+.stat:last-child{border-inline-end:0;margin-inline-end:0;padding-inline-end:0}
+.stat b{display:block;font-family:var(--display);font-size:30px;letter-spacing:-.02em;line-height:1.1}
+.stat span{color:var(--muted);font-size:13px}
+.try{margin-top:32px}
+.try-label{color:var(--muted);font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
+.try-label svg.ico{width:16px;height:16px;color:var(--green)}
+.countries{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+.country{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line2);background:rgba(14,23,40,.75);color:var(--text);border-radius:999px;padding:9px 16px 9px 10px;font-weight:700;cursor:pointer;transition:.18s;font-size:14px;min-height:42px}
+html[dir="rtl"] .country{padding:9px 10px 9px 16px}
+.country:hover{border-color:var(--green);transform:translateY(-1px)}
+.country.active{background:rgba(31,227,140,.13);border-color:var(--green);color:var(--mint);box-shadow:0 8px 24px rgba(31,227,140,.16)}
+.flag-svg{width:26px;height:18px;border-radius:4px;overflow:hidden;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.18)}
+.flag-svg svg{display:block;width:100%;height:100%}
+
+/* ---------- Browser frame + extension ---------- */
+.stage{position:relative;perspective:1400px}
+.halo{position:absolute;inset:6% -4%;background:radial-gradient(closest-side,rgba(31,227,140,.17),transparent);filter:blur(28px);pointer-events:none}
+.browser{position:relative;background:linear-gradient(180deg,#0c1422,#070d16);border:1px solid var(--line2);border-radius:24px;box-shadow:var(--shadow);overflow:hidden;transform:rotateY(-3.5deg) rotateX(.8deg);transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+.stage:hover .browser{transform:rotateY(0) rotateX(0)}
+.toolbar{display:flex;align-items:center;gap:14px;padding:13px 16px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.018);direction:ltr}
+.win-dots{display:flex;gap:7px}
+.win-dots i{width:11px;height:11px;border-radius:50%;display:block}
+.win-dots i:nth-child(1){background:#ff5f57}.win-dots i:nth-child(2){background:#febc2e}.win-dots i:nth-child(3){background:#28c840}
+.address{flex:1;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:10px;padding:7px 13px;color:var(--muted);font-size:13px;font-family:var(--mono);min-width:0}
+.address svg.ico{width:13px;height:13px;color:var(--green)}
+.address span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toolbar .puzzle{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;border:1px solid rgba(31,227,140,.45);background:rgba(31,227,140,.10);color:var(--mint)}
+.toolbar .puzzle svg.ico{width:17px;height:17px}
+.page-body{position:relative;padding:26px 22px 30px;background:
+  radial-gradient(420px 240px at 78% 0%,rgba(93,185,255,.10),transparent 65%),
+  linear-gradient(180deg,#081019,#050a11)}
+.skeleton{position:absolute;inset:30px auto auto 26px;width:38%;opacity:.5;pointer-events:none}
+.skeleton i{display:block;height:11px;border-radius:6px;background:linear-gradient(90deg,rgba(148,184,214,.20),rgba(148,184,214,.07));margin-bottom:13px}
+.skeleton i:nth-child(1){width:72%;height:17px}
+.skeleton i:nth-child(3){width:86%}.skeleton i:nth-child(4){width:58%}
+.ext{position:relative;width:min(418px,100%);margin:0 auto;background:linear-gradient(180deg,#080f18,#050a10);border:1px solid #24384d;border-radius:28px;box-shadow:0 34px 80px rgba(0,0,0,.6),0 0 0 1px rgba(31,227,140,.06);padding:22px 20px 20px;direction:ltr}
+.ext-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}
+.ext-title{font-family:var(--display);font-weight:700;letter-spacing:.36em;font-size:19px;padding-left:.36em}
+.trust{border:1px solid var(--line2);background:#0b1521;border-radius:999px;padding:6px 13px;font-size:12.5px;color:#c9d8e2;display:flex;gap:7px;align-items:center;font-weight:600}
+.trust i{width:7px;height:7px;border-radius:50%;background:#9fb4c4;display:block}
+.mascot{width:116px;height:116px;margin:2px auto 15px;border-radius:30px;border:1px solid rgba(31,227,140,.38);background:radial-gradient(circle at 50% 36%,rgba(31,227,140,.20),rgba(6,17,12,.92) 70%);display:grid;place-items:center;position:relative;overflow:hidden}
+.mascot img{width:94px;height:94px;object-fit:contain;filter:drop-shadow(0 0 16px rgba(31,227,140,.45));animation:bob 4.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.scanline{position:absolute;left:9%;right:9%;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--mint),transparent);top:12%;opacity:0;box-shadow:0 0 16px var(--green)}
+.ext.scanning .scanline{opacity:1;animation:scan 1.15s ease-in-out}
+@keyframes scan{0%{top:10%}55%{top:86%}100%{top:10%}}
+.status{text-align:center;margin-bottom:16px}
+.status>span{display:inline-flex;gap:8px;align-items:center;background:rgba(31,227,140,.12);border:1px solid rgba(31,227,140,.28);color:var(--mint);font-weight:750;font-size:14px;border-radius:999px;padding:8px 17px}
+.status .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--r-md);padding:16px;margin-bottom:12px}
+.loc-top{display:flex;align-items:center;gap:13px}
+.loc-flag{width:44px;height:31px;border-radius:7px;overflow:hidden;flex:none;box-shadow:0 5px 16px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.18)}
+.loc-flag svg{display:block;width:100%;height:100%}
+.loc-name{font-weight:800;font-size:17px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;line-height:1.3}
+.cc{background:#162636;border:1px solid var(--line2);border-radius:7px;padding:2px 7px;font-size:11px;color:#b9cbda;letter-spacing:.07em;font-family:var(--mono)}
+.loc-ip{color:var(--muted);font-size:13.5px;margin-top:3px;font-family:var(--mono)}
+.refresh{margin-left:auto;width:42px;height:42px;border-radius:13px;border:1px solid var(--line2);background:#0b1622;color:#c9d8e2;cursor:pointer;transition:.25s;flex:none;display:grid;place-items:center}
+.refresh svg.ico{width:18px;height:18px}
+.refresh:hover{color:var(--mint);border-color:var(--green);transform:rotate(90deg)}
+.loc-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;border-top:1px solid var(--line);margin-top:14px;padding-top:13px}
+.loc-grid small{color:var(--muted);font-size:12.5px;display:block;margin-bottom:3px;font-weight:550}
+.loc-grid small b{color:var(--green);font-weight:700;font-family:var(--mono);font-size:12px}
+.loc-grid .v{font-weight:750;font-size:15px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:15px 16px;margin-bottom:12px;font-weight:750;font-size:15px}
+.row .val{color:var(--muted);font-weight:650;font-size:13.5px;display:flex;gap:6px;align-items:center;white-space:nowrap}
+.row .val svg.ico{width:14px;height:14px}
+.row .val.green{color:var(--green);font-family:var(--mono);font-size:13px}
+.mods-head{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:15.5px;margin:1px 2px 13px}
+.mods-head span{color:var(--muted);font-size:13.5px;font-family:var(--mono)}
+.mods{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.mod{border:1px solid var(--line);background:#0a141f;border-radius:15px;padding:13px 5px 11px;text-align:center;cursor:pointer;position:relative;transition:.2s;color:#dbe7ef;min-height:84px}
+.mod:hover{transform:translateY(-2px);border-color:var(--line2)}
+.mod svg.ico{width:21px;height:21px;color:#cfe0ec;margin:0 auto 7px;display:block}
+.mod small{font-size:10.5px;line-height:1.35;display:block;color:#b7c9d6;font-weight:600}
+.mod::after{content:"";position:absolute;top:9px;right:9px;width:7px;height:7px;border-radius:50%;background:#31465c;transition:.2s}
+.mod.on{border-color:rgba(31,227,140,.45);background:rgba(31,227,140,.06)}
+.mod.on::after{background:var(--green);box-shadow:0 0 9px var(--green)}
+.mod.on svg.ico{color:var(--mint)}
+.log{margin-top:13px;background:#03080d;border:1px solid var(--line);border-radius:15px;padding:12px 15px;font-family:var(--mono);font-size:11.5px;line-height:1.8;color:#7fe9b6;min-height:88px;white-space:pre-wrap;word-break:break-word;text-align:left}
+.log .dim{color:#5a6f82}
+.flash{animation:flash .7s ease}
+@keyframes flash{0%{color:var(--mint);text-shadow:0 0 16px rgba(31,227,140,.85)}100%{}}
+
+/* ---------- Signal strip ---------- */
+.strip{border-block:1px solid var(--line);background:rgba(11,18,32,.45);overflow:hidden;padding:15px 0;direction:ltr}
+.strip-track{display:flex;gap:0;width:max-content;animation:marquee 34s linear infinite}
+.strip:hover .strip-track{animation-play-state:paused}
+.strip-track span{display:inline-flex;align-items:center;gap:12px;padding:0 26px;color:var(--muted);font-family:var(--mono);font-size:13px;letter-spacing:.05em;white-space:nowrap}
+.strip-track span::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--green);opacity:.75}
+@keyframes marquee{to{transform:translateX(-50%)}}
+
+/* ---------- Sections ---------- */
+section{padding:78px 0 10px}
+.sec-head{max-width:740px;margin-bottom:40px}
+.sec-tag{display:inline-flex;align-items:center;gap:8px;color:var(--green);font-weight:750;font-size:13.5px;margin-bottom:14px}
+.sec-tag svg.ico{width:16px;height:16px}
+.sec-head h2{font-family:var(--display);font-size:clamp(31px,4vw,46px);letter-spacing:-.025em;margin:0 0 14px;line-height:1.14;font-weight:700}
+html[dir="rtl"] .sec-head h2{letter-spacing:0;font-weight:900;line-height:1.35}
+.sec-head p{color:var(--muted);font-size:17px;line-height:1.72;margin:0}
+.compare{display:grid;grid-template-columns:1fr auto 1fr;gap:24px;align-items:stretch}
+.vs{align-self:center;width:54px;height:54px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;font-family:var(--display);font-weight:700;color:var(--muted);background:var(--panel);font-size:14px}
+.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--r-lg);padding:28px}
+.panel.bad{border-color:rgba(255,112,112,.32)}
+.panel.good{border-color:rgba(31,227,140,.42);box-shadow:0 0 70px rgba(31,227,140,.07)}
+.panel h3{margin:0 0 16px;font-size:18.5px;display:flex;gap:11px;align-items:center;font-weight:800}
+.panel h3 .badge{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none}
+.panel.bad .badge{background:rgba(255,112,112,.11);border:1px solid rgba(255,112,112,.35);color:var(--red)}
+.panel.good .badge{background:rgba(31,227,140,.11);border:1px solid rgba(31,227,140,.38);color:var(--mint)}
+.panel h3 svg.ico{width:19px;height:19px}
+.kv{display:flex;justify-content:space-between;gap:18px;padding:12px 0;border-top:1px solid var(--line);font-size:14.5px;align-items:baseline}
+.kv span{color:var(--muted);flex:none}
+.kv b{text-align:end;font-weight:700}
+.bad .kv b{color:#ffb8b8}.good .kv b{color:var(--mint)}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.feature{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--r-lg);padding:28px;transition:transform .25s,border-color .25s;position:relative;overflow:hidden}
+.feature::before{content:"";position:absolute;inset:0;background:radial-gradient(320px 180px at 20% 0%,rgba(31,227,140,.09),transparent 65%);opacity:0;transition:opacity .3s}
+.feature:hover{transform:translateY(-5px);border-color:rgba(31,227,140,.45)}
+.feature:hover::before{opacity:1}
+.feature .fico{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:rgba(31,227,140,.09);border:1px solid rgba(31,227,140,.3);color:var(--mint);margin-bottom:18px;position:relative}
+.feature .fico svg.ico{width:24px;height:24px}
+.feature h3{margin:0 0 9px;font-size:18px;font-weight:800;position:relative}
+.feature p{margin:0;color:var(--muted);line-height:1.7;font-size:15px;position:relative}
+.feature code{color:var(--mint);font-family:var(--mono);font-size:12.5px;background:rgba(31,227,140,.08);padding:1px 6px;border-radius:6px;direction:ltr;display:inline-block}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;counter-reset:step}
+.step{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--r-lg);padding:26px;transition:transform .25s,border-color .25s}
+.step:hover{transform:translateY(-4px);border-color:rgba(31,227,140,.4)}
+.step::before{counter-increment:step;content:counter(step,decimal-leading-zero);font-family:var(--mono);font-size:13px;font-weight:600;color:var(--mint);border:1px solid rgba(31,227,140,.4);background:rgba(31,227,140,.08);border-radius:10px;padding:5px 10px;display:inline-block;margin-bottom:17px;direction:ltr}
+.step h3{margin:0 0 9px;font-size:16.5px;font-weight:800}
+.step p{margin:0;color:var(--muted);line-height:1.68;font-size:14.5px}
+.step code{color:var(--mint);font-family:var(--mono);font-size:12.5px;direction:ltr;display:inline-block;word-break:break-all}
+.step a{color:var(--mint);font-weight:750}
+.note{margin-top:22px;border:1px solid rgba(255,200,87,.32);background:rgba(255,200,87,.055);border-radius:var(--r-md);padding:18px 22px;color:#f0dcb2;line-height:1.7;font-size:15px;display:flex;gap:14px;align-items:flex-start}
+.note svg.ico{color:var(--amber);margin-top:2px}
+.final{text-align:center;padding:96px 0 100px}
+.final img{width:96px;height:96px;object-fit:contain;filter:drop-shadow(0 0 30px rgba(31,227,140,.5));margin-bottom:20px;animation:bob 4.6s ease-in-out infinite}
+.final h2{font-family:var(--display);font-size:clamp(34px,5vw,56px);letter-spacing:-.03em;margin:0 0 16px;line-height:1.12;font-weight:700}
+html[dir="rtl"] .final h2{letter-spacing:0;font-weight:900;line-height:1.4}
+.final p{color:var(--muted);font-size:17.5px;max-width:37em;margin:0 auto 32px;line-height:1.72}
+.final .cta{justify-content:center;margin:0}
+footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--muted);font-size:14px}
+.foot{display:flex;justify-content:space-between;gap:16px 28px;flex-wrap:wrap;align-items:center}
+.foot-links{display:flex;gap:22px;flex-wrap:wrap}
+footer a{color:#c9d8e2;text-decoration:none;font-weight:600}
+footer a:hover{color:var(--mint)}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+
+/* ---------- Responsive ---------- */
+@media(max-width:1080px){
+  .hero{gap:44px}
+  .features{grid-template-columns:repeat(2,1fr)}
+  .steps{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:920px){
+  .nav-links a{display:none}
+  .hero{grid-template-columns:1fr;padding:52px 0 48px;gap:48px}
+  .lede{max-width:none}
+  .browser{transform:none}
+  .compare{grid-template-columns:1fr;gap:16px}
+  .vs{margin:0 auto;transform:rotate(90deg)}
+  section{padding:60px 0 6px}
+}
+@media(max-width:640px){
+  .wrap{width:calc(100% - 32px)}
+  .nav{gap:12px;padding:11px 0}
+  .brand img{width:36px;height:36px}
+  .brand-name{font-size:15px}
+  .brand-sub{display:none}
+  .nav .btn{padding:9px 15px;font-size:13.5px}
+  .lang-switch button{padding:6px 11px;font-size:12.5px}
+  .hero{padding:40px 0 40px;gap:40px}
+  h1{font-size:clamp(36px,10.5vw,46px);margin:20px 0 16px}
+  .lede{font-size:16.5px;margin-bottom:26px}
+  .cta{flex-direction:column;align-items:stretch;margin-bottom:30px}
+  .cta .btn{width:100%;padding:15px 20px}
+  .stats{grid-template-columns:repeat(3,1fr)}
+  .stat{padding-inline-end:14px;margin-inline-end:14px}
+  .stat b{font-size:24px}
+  .stat span{font-size:12px}
+  .countries{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .countries::-webkit-scrollbar{display:none}
+  .country{flex:none}
+  .page-body{padding:16px 10px 20px}
+  .skeleton{display:none}
+  .toolbar{padding:11px 12px;gap:10px}
+  .ext{padding:18px 14px 16px;border-radius:24px}
+  .mascot{width:100px;height:100px;border-radius:26px}
+  .mascot img{width:80px;height:80px}
+  .loc-name{font-size:15.5px}
+  .loc-grid{gap:10px}
+  .row{padding:14px;font-size:14px}
+  .mods{gap:7px}
+  .mod{min-height:78px;padding:11px 3px 9px;border-radius:13px}
+  .mod small{font-size:9.5px}
+  .mod svg.ico{width:19px;height:19px}
+  .log{font-size:10.5px;min-height:80px}
+  .features,.steps{grid-template-columns:1fr}
+  .feature,.step,.panel{padding:22px}
+  .kv{font-size:13.5px;gap:12px}
+  .final{padding:70px 0 76px}
+  .foot{flex-direction:column;align-items:flex-start}
+}
+@media(max-width:380px){
+  .nav .btn span{display:none}
+  .nav .btn{padding:9px 12px}
+  .ext-title{font-size:16px}
+  .trust{font-size:11.5px;padding:5px 10px}
+  .loc-flag{width:38px;height:27px}
+  .refresh{width:38px;height:38px}
+  .row .val{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  html{scroll-behavior:auto}.reveal{opacity:1;transform:none}
+  .strip-track{animation:none;flex-wrap:wrap;width:auto}
+}
+</style>
 </head>
 <body>
-  <main class="container">
-    <section class="hero">
-      <div class="logo-wrap">
-        <img src="assets/tardi-logo.png" alt="TARDI Mascot" />
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-4 1.2-4-2-5.5-2.5M15 21v-3.2c0-.9.3-1.5.8-1.9 2.7-.3 5.5-1.3 5.5-5.9 0-1.3-.5-2.4-1.2-3.2.1-.3.5-1.5-.1-3.1 0 0-1-.3-3.3 1.2a11.4 11.4 0 0 0-6 0C8.4 3.4 7.4 3.7 7.4 3.7c-.6 1.6-.2 2.8-.1 3.1-.7.8-1.2 1.9-1.2 3.2 0 4.6 2.8 5.6 5.5 5.9.4.4.8 1 .8 1.9V21"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 5.8v5.4c0 4.5 3 7.7 7 9.3 4-1.6 7-4.8 7-9.3V5.8Z"/><path d="m9 11.6 2.1 2.1 4-4.2"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 2.8 20h18.4Z"/><path d="M12 10v4.4"/><circle cx="12" cy="17.2" r=".4" fill="currentColor"/></symbol>
+    <symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M8.5 16.5a5 5 0 0 1 7 0M5.6 12.9a10 10 0 0 1 3.2-2.2m6.4 0a10 10 0 0 1 3.2 2.2M2.8 9.4a15 15 0 0 1 5-3.3m8.4 0a15 15 0 0 1 5 3.3"/><circle cx="12" cy="20" r=".5" fill="currentColor"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.8"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="10" y="10" width="4" height="4" rx="1"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/></symbol>
+    <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></symbol>
+    <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v4.4h-4.4"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-puzzle" viewBox="0 0 24 24"><path d="M10 4.5a2.3 2.3 0 1 1 4.6 0V7H19a1 1 0 0 1 1 1v4.5h-2.5a2.3 2.3 0 1 0 0 4.6H20V20a1 1 0 0 1-1 1h-4.5v-2.5a2.3 2.3 0 1 0-4.6 0V21H5a1 1 0 0 1-1-1v-4.5h2.5a2.3 2.3 0 1 0 0-4.6H4V8a1 1 0 0 1 1-1h4.5Z"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".5" fill="currentColor"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 5.5 3.5L10 15.5Z"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5Z"/><path d="m3 13 9 5 9-5"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5Z"/></symbol>
+  </defs>
+</svg>
+<div class="aurora"></div>
+
+<header class="site">
+  <div class="wrap nav">
+    <a class="brand" href="#top">
+      <img src="assets/tardi-logo.png" alt="TARDI">
+      <span><span class="brand-name">TARDI</span><span class="brand-sub" data-i18n="brandSub">Privacy Adaptation Engine</span></span>
+    </a>
+    <nav class="nav-links">
+      <a href="#live" data-i18n="navDemo">Live demo</a>
+      <a href="#features" data-i18n="navProtection">Protection</a>
+      <a href="#install" data-i18n="navInstall">Install</a>
+      <a href="https://github.com/dalroot/tardi-vpn-privacy-shield">GitHub</a>
+    </nav>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button id="langEn" class="active" type="button">EN</button>
+      <button id="langFa" type="button">فارسی</button>
+    </div>
+    <a class="btn btn-primary btn-sm" href="https://github.com/dalroot/tardi-vpn-privacy-shield/releases/latest/download/tardi-vpn-privacy-shield.zip">
+      <svg class="ico"><use href="#i-download"/></svg><span data-i18n="download">Download</span>
+    </a>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap hero">
+    <div>
+      <span class="eyebrow"><span class="dot"></span><span data-i18n="eyebrow">Manifest V3 · 248 countries · Zero-config</span></span>
+      <h1><span data-i18n="h1a">Your VPN moved.</span><br><span data-i18n="h1b">Your browser</span> <span class="blend" data-i18n="h1c">blends in.</span></h1>
+      <p class="lede" data-i18n-html="lede">A VPN changes your IP — but your timezone, language, geolocation and WebRTC still tell the old story. <b>TARDI detects your exit node and adapts the whole browser to match it.</b> Connect, turn it on, done. No settings to hunt for.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://github.com/dalroot/tardi-vpn-privacy-shield/releases/latest/download/tardi-vpn-privacy-shield.zip">
+          <svg class="ico"><use href="#i-download"/></svg><span data-i18n="ctaDownload">Download latest release</span>
+        </a>
+        <a class="btn btn-ghost" href="https://github.com/dalroot/tardi-vpn-privacy-shield">
+          <svg class="ico"><use href="#i-github"/></svg><span data-i18n="ctaSource">View source on GitHub</span>
+        </a>
       </div>
-      <span class="badge">Manifest V3 • 248 Countries • Zero-Config Adaptation</span>
-      <h1>TARDI</h1>
-      <p class="subtitle">
-        Resilient Privacy Adaptation Engine for Chromium. Automatically detects your VPN exit IP and blends browser Timezone, DST, Locale, Geolocation, and WebRTC to match your exit node.
-      </p>
-      <div class="actions">
-        <a class="btn btn-primary" href="https://github.com/dalroot/tardi-vpn-privacy-shield/releases/latest" target="_blank" rel="noopener">Download Latest (.zip)</a>
-        <a class="btn btn-secondary" href="https://github.com/dalroot/tardi-vpn-privacy-shield" target="_blank" rel="noopener">View on GitHub</a>
+      <div class="stats">
+        <div class="stat"><b data-num="248">248</b><span data-i18n="statCountries">ISO countries synced</span></div>
+        <div class="stat"><b data-num="8">8</b><span data-i18n="statModules">protection modules</span></div>
+        <div class="stat"><b data-num="0">0</b><span data-i18n="statConfig">configuration needed</span></div>
       </div>
-    </section>
+      <div class="try" id="live">
+        <div class="try-label"><svg class="ico"><use href="#i-play"/></svg><span data-i18n="tryLabel">Try it — pick an exit country and watch the extension adapt</span></div>
+        <div class="countries" id="countries"></div>
+      </div>
+    </div>
 
-    <section class="grid">
-      <article class="card">
-        <h3>WebRTC Leak Shield</h3>
-        <p>Enforces <code>disable_non_proxied_udp</code> and blocks STUN/TURN local IP discovery.</p>
-      </article>
-      <article class="card">
-        <h3>IANA Timezone &amp; Live DST</h3>
-        <p>Syncs <code>Intl.DateTimeFormat</code>, <code>Date</code> offsets, and Workers across all 248 ISO-3166 countries.</p>
-      </article>
-      <article class="card">
-        <h3>BCP-47 Locale &amp; Headers</h3>
-        <p>Aligns <code>navigator.languages</code> and HTTP <code>Accept-Language</code> headers with your exit node.</p>
-      </article>
-      <article class="card">
-        <h3>Geolocation &amp; Telemetry</h3>
-        <p>Spoofs Geolocation coordinates, masks Network/Battery APIs, and strips <code>X-Client-Data</code>.</p>
-      </article>
-      <article class="card">
-        <h3>Ad &amp; Tracker Blocking</h3>
-        <p>Blocks common tracking domains and disables DNS prefetching via Declarative Net Request.</p>
-      </article>
-      <article class="card">
-        <h3>Optional Deep Engine (CDP)</h3>
-        <p>Uses <code>chrome.debugger</code> for native <code>ServiceWorkerGlobalScope</code> emulation parity.</p>
-      </article>
-    </section>
+    <div class="stage">
+      <div class="halo"></div>
+      <div class="browser">
+        <div class="toolbar">
+          <div class="win-dots"><i></i><i></i><i></i></div>
+          <div class="address"><svg class="ico"><use href="#i-lock"/></svg><span>muse.ai</span></div>
+          <div class="puzzle" title="TARDI"><svg class="ico"><use href="#i-puzzle"/></svg></div>
+        </div>
+        <div class="page-body">
+          <div class="skeleton"><i></i><i></i><i></i><i></i></div>
+          <div class="ext" id="ext">
+            <div class="ext-head">
+              <div class="ext-title">TARDI</div>
+              <div class="trust"><i></i>Trust muse.ai</div>
+            </div>
+            <div class="mascot">
+              <img src="assets/tardi-logo.png" alt="TARDI mascot">
+              <div class="scanline"></div>
+            </div>
+            <div class="status"><span><span class="dot"></span><span id="statusText">Protected · Blended with GB</span></span></div>
+            <div class="card">
+              <div class="loc-top">
+                <div class="loc-flag" id="flag"></div>
+                <div>
+                  <div class="loc-name"><span id="city">Slough, United Kingdom</span><span class="cc" id="cc">GB</span></div>
+                  <div class="loc-ip"><span id="ip">203.0.113.220</span> · <span id="isp">GB exit pool</span></div>
+                </div>
+                <button class="refresh" id="refresh" type="button" title="Re-detect exit node" aria-label="Re-detect exit node"><svg class="ico"><use href="#i-refresh"/></svg></button>
+              </div>
+              <div class="loc-grid">
+                <div><small>Timezone <b id="utc">UTC+00:00</b></small><span class="v" id="tz">Europe/London</span></div>
+                <div><small>Locale</small><span class="v" id="locale">en-GB</span></div>
+              </div>
+            </div>
+            <div class="row">Location Override <span class="val">Auto (IP) <svg class="ico"><use href="#i-chevron"/></svg></span></div>
+            <div class="row">Proxy Tunnel <span class="val">Off <svg class="ico"><use href="#i-chevron"/></svg></span></div>
+            <div class="row">Identity &amp; Fingerprint <span class="val green"><span id="fingerprint">Real · #67EFB6</span> <svg class="ico"><use href="#i-chevron"/></svg></span></div>
+            <div class="card" style="margin-bottom:0">
+              <div class="mods-head">Protection Modules <span id="modCount">6/8</span></div>
+              <div class="mods" id="mods"></div>
+              <div class="log" id="log" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-    <section id="install" class="install-box">
-      <h2>How to Install (Developer Mode)</h2>
-      <ol>
-        <li>Download the latest release ZIP or clone the repository from GitHub.</li>
-        <li>Extract the folder and open <code>chrome://extensions/</code> in Chrome or Brave.</li>
-        <li>Toggle <strong>Developer mode</strong> in the top-right corner.</li>
-        <li>Click <strong>Load unpacked</strong> and select the TARDI folder.</li>
-      </ol>
-      <p class="note">
-        <strong>Why not 1-click install from this page?</strong> Chromium security policies block direct extension installation from external websites. One-click installation becomes available automatically once TARDI is published on the <strong>Chrome Web Store</strong>.
-      </p>
-    </section>
+  <div class="strip" aria-hidden="true"><div class="strip-track" id="stripTrack"></div></div>
 
-    <footer>
-      TARDI — Inspired by the Tardigrade: tiny, resilient, and built to survive almost anything. &bull; MIT License
-    </footer>
-  </main>
+  <section class="wrap reveal">
+    <div class="sec-head">
+      <span class="sec-tag"><svg class="ico"><use href="#i-alert"/></svg><span data-i18n="cmpTag">The problem</span></span>
+      <h2 data-i18n="cmpTitle">The mismatch is the fingerprint</h2>
+      <p data-i18n="cmpText">Websites don't need your real IP to spot a VPN. When the IP says London but the clock says Tehran, the contradiction itself gives you away. TARDI removes the contradiction.</p>
+    </div>
+    <div class="compare">
+      <div class="panel bad">
+        <h3><span class="badge"><svg class="ico"><use href="#i-alert"/></svg></span><span data-i18n="cmpBad">VPN alone</span></h3>
+        <div class="kv"><span data-i18n="kvIp">Exit IP</span><b id="badIp">London, GB</b></div>
+        <div class="kv"><span data-i18n="kvTz">Timezone</span><b>Asia/Tehran · UTC+03:30</b></div>
+        <div class="kv"><span data-i18n="kvLang">Language</span><b>fa-IR</b></div>
+        <div class="kv"><span data-i18n="kvGeo">Geolocation</span><b data-i18n="kvGeoBad">Real coordinates</b></div>
+        <div class="kv"><span>WebRTC</span><b data-i18n="kvRtcBad">Local IP exposed</b></div>
+        <div class="kv"><span data-i18n="kvVerdict">Verdict</span><b data-i18n="kvVerdictBad">“VPN user” — flagged</b></div>
+      </div>
+      <div class="vs">VS</div>
+      <div class="panel good">
+        <h3><span class="badge"><svg class="ico"><use href="#i-shield"/></svg></span><span data-i18n="cmpGood">VPN + TARDI</span></h3>
+        <div class="kv"><span data-i18n="kvIp">Exit IP</span><b id="goodIp">London, GB</b></div>
+        <div class="kv"><span data-i18n="kvTz">Timezone</span><b id="goodTz">Europe/London · UTC+00:00</b></div>
+        <div class="kv"><span data-i18n="kvLang">Language</span><b id="goodLocale">en-GB</b></div>
+        <div class="kv"><span data-i18n="kvGeo">Geolocation</span><b id="goodGeo">Matches exit city</b></div>
+        <div class="kv"><span>WebRTC</span><b data-i18n="kvRtcGood">Non-proxied UDP disabled</b></div>
+        <div class="kv"><span data-i18n="kvVerdict">Verdict</span><b data-i18n="kvVerdictGood">One consistent story</b></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap reveal" id="features">
+    <div class="sec-head">
+      <span class="sec-tag"><svg class="ico"><use href="#i-layers"/></svg><span data-i18n="featTag">Protection modules</span></span>
+      <h2 data-i18n="featTitle">Eight modules, one consistent identity</h2>
+      <p data-i18n="featText">Every surface a website can read is aligned with your exit node — automatically, per tab, including workers.</p>
+    </div>
+    <div class="features" id="featureGrid"></div>
+  </section>
+
+  <section class="wrap reveal" id="install">
+    <div class="sec-head">
+      <span class="sec-tag"><svg class="ico"><use href="#i-zap"/></svg><span data-i18n="instTag">Installation</span></span>
+      <h2 data-i18n="instTitle">Install in under a minute</h2>
+      <p data-i18n="instText">TARDI is optional next to your VPN — but with it on, everything simply agrees. Installation is four plain steps.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><h3 data-i18n="s1t">Download the ZIP</h3><p data-i18n-html="s1p">Grab the <a href="https://github.com/dalroot/tardi-vpn-privacy-shield/releases/latest/download/tardi-vpn-privacy-shield.zip">latest release</a> and extract the folder anywhere you like.</p></div>
+      <div class="step"><h3 data-i18n="s2t">Open extensions</h3><p data-i18n-html="s2p">Go to <code>chrome://extensions/</code> in Chrome, Brave or any Chromium browser.</p></div>
+      <div class="step"><h3 data-i18n="s3t">Developer mode on</h3><p data-i18n-html="s3p">Flip the <b>Developer mode</b> toggle in the top-right corner of the page.</p></div>
+      <div class="step"><h3 data-i18n="s4t">Load unpacked</h3><p data-i18n-html="s4p">Click <b>Load unpacked</b>, select the extracted TARDI folder — and you're blended.</p></div>
+    </div>
+    <div class="note"><svg class="ico"><use href="#i-info"/></svg><span data-i18n-html="note"><b>Why not one-click install from this page?</b> Chromium blocks direct extension installation from external websites. One-click install arrives automatically once TARDI is published on the Chrome Web Store.</span></div>
+  </section>
+
+  <div class="wrap final reveal">
+    <img src="assets/tardi-logo.png" alt="TARDI mascot">
+    <h2 data-i18n-html="finalTitle">Connect. Turn it on.<br>Blend in.</h2>
+    <p data-i18n="finalText">Free and open source. Works with any VPN or proxy exit — TARDI handles the story your browser tells.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="https://github.com/dalroot/tardi-vpn-privacy-shield/releases/latest/download/tardi-vpn-privacy-shield.zip">
+        <svg class="ico"><use href="#i-download"/></svg><span data-i18n="finalDownload">Download TARDI</span>
+      </a>
+      <a class="btn btn-ghost" href="https://github.com/dalroot/tardi-vpn-privacy-shield">
+        <svg class="ico"><use href="#i-github"/></svg><span data-i18n="finalStar">Star it on GitHub</span>
+      </a>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span data-i18n="footText">TARDI — Privacy Adaptation Engine · Open source</span>
+    <span class="foot-links">
+      <a href="https://github.com/dalroot/tardi-vpn-privacy-shield">GitHub</a>
+      <a href="https://github.com/dalroot/tardi-vpn-privacy-shield/releases" data-i18n="footReleases">Releases</a>
+      <a href="#install" data-i18n="footInstall">Install guide</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+/* ================= Flags (inline SVG) ================= */
+const FLAGS = {
+  GB:'<svg viewBox="0 0 60 40"><rect width="60" height="40" fill="#012169"/><path d="M0 0l60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0l60 40M60 0L0 40" stroke="#C8102E" stroke-width="3.5"/><path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="13"/><path d="M30 0v40M0 20h60" stroke="#C8102E" stroke-width="8"/></svg>',
+  JP:'<svg viewBox="0 0 60 40"><rect width="60" height="40" fill="#f7f7f7"/><circle cx="30" cy="20" r="9" fill="#BC002D"/></svg>',
+  NL:'<svg viewBox="0 0 60 40"><rect width="60" height="13.4" fill="#AE1C28"/><rect y="13.3" width="60" height="13.4" fill="#fff"/><rect y="26.6" width="60" height="13.4" fill="#21468B"/></svg>',
+  US:'<svg viewBox="0 0 60 40"><rect width="60" height="40" fill="#fff"/><g fill="#B22234"><rect width="60" height="4.4"/><rect y="8.9" width="60" height="4.4"/><rect y="17.8" width="60" height="4.4"/><rect y="26.7" width="60" height="4.4"/><rect y="35.6" width="60" height="4.4"/></g><rect width="27" height="21" fill="#3C3B6E"/><g fill="#fff"><circle cx="5" cy="4.5" r="1.4"/><circle cx="13.5" cy="4.5" r="1.4"/><circle cx="22" cy="4.5" r="1.4"/><circle cx="9" cy="10" r="1.4"/><circle cx="18" cy="10" r="1.4"/><circle cx="5" cy="15.5" r="1.4"/><circle cx="13.5" cy="15.5" r="1.4"/><circle cx="22" cy="15.5" r="1.4"/></g></svg>',
+  DE:'<svg viewBox="0 0 60 40"><rect width="60" height="13.4" fill="#151515"/><rect y="13.3" width="60" height="13.4" fill="#DD0000"/><rect y="26.6" width="60" height="13.4" fill="#FFCC00"/></svg>'
+};
+const EXITS = {
+  GB:{city:"Slough, United Kingdom",short:"London, GB",ip:"203.0.113.220",isp:"GB exit pool",tz:"Europe/London",utc:"UTC+00:00",locale:"en-GB",fp:"#67EFB6"},
+  JP:{city:"Tokyo, Japan",short:"Tokyo, JP",ip:"203.0.113.14",isp:"Japan exit pool",tz:"Asia/Tokyo",utc:"UTC+09:00",locale:"ja-JP",fp:"#3FA9F5"},
+  NL:{city:"Amsterdam, Netherlands",short:"Amsterdam, NL",ip:"198.51.100.41",isp:"Netherlands exit",tz:"Europe/Amsterdam",utc:"UTC+01:00",locale:"nl-NL",fp:"#FFB84D"},
+  US:{city:"New York, United States",short:"New York, US",ip:"198.51.100.23",isp:"US exit pool",tz:"America/New_York",utc:"UTC−05:00",locale:"en-US",fp:"#C792EA"},
+  DE:{city:"Frankfurt, Germany",short:"Frankfurt, DE",ip:"203.0.113.87",isp:"Germany exit",tz:"Europe/Berlin",utc:"UTC+01:00",locale:"de-DE",fp:"#FF7A93"}
+};
+const MODULES = [
+  ["i-wifi-off","WebRTC Leak Block",true],["i-clock","Timezone & DST Sync",true],
+  ["i-globe","Locale & HTTP Header",true],["i-pin","Geolocation Spoof",true],
+  ["i-cpu","Hardware & Net Mask",false],["i-ban","Ad, Tracker & Prefetch",true],
+  ["i-activity","Telemetry Header Strip",true],["i-code","Deep Engine (CDP)",false]
+];
+const FEATURES = [
+  ["i-wifi-off","feat1t","feat1p"],["i-clock","feat2t","feat2p"],["i-globe","feat3t","feat3p"],
+  ["i-pin","feat4t","feat4p"],["i-ban","feat5t","feat5p"],["i-code","feat6t","feat6p"]
+];
+
+/* ================= i18n ================= */
+const I18N = {
+en:{
+  brandSub:"Privacy Adaptation Engine",navDemo:"Live demo",navProtection:"Protection",navInstall:"Install",download:"Download",
+  eyebrow:"Manifest V3 · 248 countries · Zero-config",
+  h1a:"Your VPN moved.",h1b:"Your browser",h1c:"blends in.",
+  lede:"A VPN changes your IP — but your timezone, language, geolocation and WebRTC still tell the old story. <b>TARDI detects your exit node and adapts the whole browser to match it.</b> Connect, turn it on, done. No settings to hunt for.",
+  ctaDownload:"Download latest release",ctaSource:"View source on GitHub",
+  statCountries:"ISO countries synced",statModules:"protection modules",statConfig:"configuration needed",
+  tryLabel:"Try it — pick an exit country and watch the extension adapt",
+  cmpTag:"The problem",cmpTitle:"The mismatch is the fingerprint",
+  cmpText:"Websites don't need your real IP to spot a VPN. When the IP says London but the clock says Tehran, the contradiction itself gives you away. TARDI removes the contradiction.",
+  cmpBad:"VPN alone",cmpGood:"VPN + TARDI",
+  kvIp:"Exit IP",kvTz:"Timezone",kvLang:"Language",kvGeo:"Geolocation",kvVerdict:"Verdict",
+  kvGeoBad:"Real coordinates",kvRtcBad:"Local IP exposed",kvVerdictBad:"“VPN user” — flagged",
+  kvRtcGood:"Non-proxied UDP disabled",kvVerdictGood:"One consistent story",
+  geoMatch:"Matches {city}",
+  featTag:"Protection modules",featTitle:"Eight modules, one consistent identity",
+  featText:"Every surface a website can read is aligned with your exit node — automatically, per tab, including workers.",
+  feat1t:"WebRTC Leak Shield",feat1p:"Enforces <code>disable_non_proxied_udp</code> and blocks STUN/TURN local-IP discovery, so pages can't see past the tunnel.",
+  feat2t:"Timezone & Live DST",feat2p:"Syncs <code>Intl.DateTimeFormat</code>, <code>Date</code> offsets and Workers across all 248 ISO-3166 countries, daylight saving included.",
+  feat3t:"Locale & Headers",feat3p:"Aligns <code>navigator.languages</code> and the HTTP <code>Accept-Language</code> header with the language of your exit node.",
+  feat4t:"Geolocation & Telemetry",feat4p:"Spoofs coordinates to the exit city, masks Network/Battery APIs and strips <code>X-Client-Data</code> from requests.",
+  feat5t:"Ad & Tracker Blocking",feat5p:"Blocks common tracking domains and disables DNS prefetching through Declarative Net Request rules.",
+  feat6t:"Optional Deep Engine",feat6p:"Uses <code>chrome.debugger</code> (CDP) for native <code>ServiceWorkerGlobalScope</code> emulation parity when you need it.",
+  instTag:"Installation",instTitle:"Install in under a minute",
+  instText:"TARDI is optional next to your VPN — but with it on, everything simply agrees. Installation is four plain steps.",
+  s1t:"Download the ZIP",s1p:"Grab the <a href=\"https://github.com/dalroot/tardi-vpn-privacy-shield/releases/latest/download/tardi-vpn-privacy-shield.zip\">latest release</a> and extract the folder anywhere you like.",
+  s2t:"Open extensions",s2p:"Go to <code>chrome://extensions/</code> in Chrome, Brave or any Chromium browser.",
+  s3t:"Developer mode on",s3p:"Flip the <b>Developer mode</b> toggle in the top-right corner of the page.",
+  s4t:"Load unpacked",s4p:"Click <b>Load unpacked</b>, select the extracted TARDI folder — and you're blended.",
+  note:"<b>Why not one-click install from this page?</b> Chromium blocks direct extension installation from external websites. One-click install arrives automatically once TARDI is published on the Chrome Web Store.",
+  finalTitle:"Connect. Turn it on.<br>Blend in.",
+  finalText:"Free and open source. Works with any VPN or proxy exit — TARDI handles the story your browser tells.",
+  finalDownload:"Download TARDI",finalStar:"Star it on GitHub",
+  footText:"TARDI — Privacy Adaptation Engine · Open source",footReleases:"Releases",footInstall:"Install guide",
+  logDetect:"→ detecting exit node …",logExit:"✓ exit {ip} · {city}",logTz:"✓ timezone {tz} · locale {locale}",
+  logSeal:"✓ WebRTC sealed · geolocation matched",logDone:"✓ blended with {code} — one consistent story",
+  logOn:"✓ module on  · {name}",logOff:"○ module off · {name}"
+},
+fa:{
+  brandSub:"موتور تطبیق حریم خصوصی",navDemo:"دموی زنده",navProtection:"محافظت",navInstall:"نصب",download:"دانلود",
+  eyebrow:"مانیفست V3 · ۲۴۸ کشور · بدون تنظیمات",
+  h1a:"VPN تو جابه‌جا شد.",h1b:"مرورگرت",h1c:"همرنگش می‌شود.",
+  lede:"VPN آی‌پی تو را عوض می‌کند، اما تایم‌زون، زبان، موقعیت مکانی و WebRTC هنوز داستان قدیمی را تعریف می‌کنند. <b>تاردی خروجی تو را تشخیص می‌دهد و کل مرورگر را با آن هماهنگ می‌کند.</b> وصل شو، روشنش کن، تمام. هیچ تنظیمی لازم نیست.",
+  ctaDownload:"دانلود آخرین نسخه",ctaSource:"مشاهده سورس در گیت‌هاب",
+  statCountries:"کشور همگام‌سازی‌شده",statModules:"ماژول محافظتی",statConfig:"تنظیمات لازم",
+  tryLabel:"امتحانش کن؛ یک کشور خروجی انتخاب کن و تطبیق افزونه را ببین",
+  cmpTag:"مشکل کجاست؟",cmpTitle:"همین ناهماهنگی، اثر انگشت توست",
+  cmpText:"سایت‌ها برای شناختن VPN به آی‌پی واقعی تو نیاز ندارند. وقتی آی‌پی می‌گوید لندن ولی ساعت می‌گوید تهران، همین تناقض تو را لو می‌دهد. تاردی این تناقض را حذف می‌کند.",
+  cmpBad:"فقط VPN",cmpGood:"VPN + تاردی",
+  kvIp:"آی‌پی خروجی",kvTz:"تایم‌زون",kvLang:"زبان",kvGeo:"موقعیت مکانی",kvVerdict:"نتیجه",
+  kvGeoBad:"مختصات واقعی",kvRtcBad:"آی‌پی محلی لو رفته",kvVerdictBad:"«کاربر VPN» — علامت خورد",
+  kvRtcGood:"UDP خارج از تونل بسته است",kvVerdictGood:"یک داستان یکدست",
+  geoMatch:"هماهنگ با {city}",
+  featTag:"ماژول‌های محافظتی",featTitle:"هشت ماژول، یک هویت یکدست",
+  featText:"هر چیزی که سایت بتواند از مرورگرت بخواند با خروجی تو هماهنگ می‌شود؛ خودکار، برای هر تب، حتی داخل Workerها.",
+  feat1t:"سپر نشتی WebRTC",feat1p:"حالت <code>disable_non_proxied_udp</code> را فعال می‌کند و کشف آی‌پی محلی از راه STUN/TURN را می‌بندد تا سایت‌ها پشت تونل را نبینند.",
+  feat2t:"تایم‌زون و ساعت تابستانی زنده",feat2p:"<code>Intl.DateTimeFormat</code> و اختلاف <code>Date</code> و Workerها را در هر ۲۴۸ کشور ISO-3166 همگام می‌کند، با احتساب ساعت تابستانی.",
+  feat3t:"زبان و هدرها",feat3p:"<code>navigator.languages</code> و هدر HTTP ‏<code>Accept-Language</code> را با زبان کشور خروجی هماهنگ می‌کند.",
+  feat4t:"موقعیت مکانی و تله‌متری",feat4p:"مختصات را روی شهر خروجی می‌نشاند، APIهای شبکه و باتری را می‌پوشاند و <code>X-Client-Data</code> را از درخواست‌ها حذف می‌کند.",
+  feat5t:"مسدودسازی تبلیغ و ردیاب",feat5p:"دامنه‌های ردیابی رایج را می‌بندد و پیش‌خوانی DNS را با قوانین Declarative Net Request غیرفعال می‌کند.",
+  feat6t:"موتور عمیق اختیاری",feat6p:"با <code>chrome.debugger</code> ‏(CDP) برای <code>ServiceWorkerGlobalScope</code> شبیه‌سازی بومی می‌سازد، هر وقت لازمش داشته باشی.",
+  instTag:"نصب",instTitle:"نصب در کمتر از یک دقیقه",
+  instText:"تاردی کنار VPN تو اختیاری است، اما وقتی روشن باشد همه‌چیز با هم جور درمی‌آید. نصبش فقط چهار قدم ساده است.",
+  s1t:"فایل زیپ را دانلود کن",s1p:"<a href=\"https://github.com/dalroot/tardi-vpn-privacy-shield/releases/latest/download/tardi-vpn-privacy-shield.zip\">آخرین نسخه</a> را بگیر و پوشه را هر جا خواستی استخراج کن.",
+  s2t:"صفحه افزونه‌ها را باز کن",s2p:"در کروم، بریو یا هر مرورگر کرومیومی به <code>chrome://extensions/</code> برو.",
+  s3t:"حالت توسعه‌دهنده را روشن کن",s3p:"کلید <b>Developer mode</b> را در گوشه بالای صفحه روشن کن.",
+  s4t:"پوشه را بارگذاری کن",s4p:"روی <b>Load unpacked</b> بزن، پوشه استخراج‌شده تاردی را انتخاب کن؛ تمام، همرنگ شدی.",
+  note:"<b>چرا نصب تک‌کلیکی از همین صفحه نمی‌شود؟</b> کرومیوم نصب مستقیم افزونه از سایت‌های بیرونی را مسدود می‌کند. نصب تک‌کلیکی وقتی تاردی در Chrome Web Store منتشر شود، خودکار فعال می‌شود.",
+  finalTitle:"وصل شو. روشنش کن.<br>همرنگ شو.",
+  finalText:"رایگان و متن‌باز. با هر خروجی VPN یا پروکسی کار می‌کند؛ داستانی که مرورگرت تعریف می‌کند با تاردی است.",
+  finalDownload:"دانلود تاردی",finalStar:"در گیت‌هاب ستاره بده",
+  footText:"تاردی — موتور تطبیق حریم خصوصی · متن‌باز",footReleases:"نسخه‌ها",footInstall:"راهنمای نصب",
+  logDetect:"→ detecting exit node …",logExit:"✓ exit {ip} · {city}",logTz:"✓ timezone {tz} · locale {locale}",
+  logSeal:"✓ WebRTC sealed · geolocation matched",logDone:"✓ blended with {code} — one consistent story",
+  logOn:"✓ module on  · {name}",logOff:"○ module off · {name}"
+}};
+let lang = "en";
+const t = (k,vars={}) => (I18N[lang][k]||k).replace(/\{(\w+)\}/g,(_,v)=>vars[v]??"");
+const $ = id => document.getElementById(id);
+const faNum = n => lang==="fa" ? String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]) : String(n);
+
+function applyLang(next){
+  lang = next;
+  const fa = lang==="fa";
+  document.documentElement.lang = fa ? "fa" : "en";
+  document.documentElement.dir = fa ? "rtl" : "ltr";
+  document.title = fa ? "تاردی — موتور تطبیق حریم خصوصی" : "TARDI — Privacy Adaptation Engine";
+  $("langEn").classList.toggle("active",!fa);
+  $("langFa").classList.toggle("active",fa);
+  document.querySelectorAll("[data-i18n]").forEach(el=>{ el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-html]").forEach(el=>{ el.innerHTML = t(el.dataset.i18nHtml); });
+  document.querySelectorAll("[data-num]").forEach(el=>{ el.textContent = faNum(el.dataset.num); });
+  renderFeatures();
+  syncCompare(EXITS[current]);
+  try{ localStorage.setItem("tardi-lang",lang); }catch(e){}
+}
+$("langEn").onclick = ()=>applyLang("en");
+$("langFa").onclick = ()=>applyLang("fa");
+
+/* ================= Feature cards ================= */
+function renderFeatures(){
+  $("featureGrid").innerHTML = FEATURES.map(([icon,tk,pk])=>
+    `<div class="feature"><div class="fico"><svg class="ico"><use href="#${icon}"/></svg></div>
+     <h3>${t(tk)}</h3><p>${t(pk)}</p></div>`).join("");
+}
+
+/* ================= Signal strip ================= */
+const SIGNALS = ["WEBRTC","TIMEZONE","DST","LOCALE","ACCEPT-LANGUAGE","GEOLOCATION","NETWORK API","BATTERY API","X-CLIENT-DATA","DNS PREFETCH","SERVICE WORKER","FINGERPRINT"];
+$("stripTrack").innerHTML = [...SIGNALS,...SIGNALS].map(s=>`<span>${s}</span>`).join("");
+
+/* ================= Extension demo ================= */
+let current = "GB", timers = [];
+const countriesEl = $("countries");
+Object.keys(EXITS).forEach(code=>{
+  const b=document.createElement("button");
+  b.type="button";
+  b.className="country"+(code===current?" active":"");
+  b.innerHTML=`<span class="flag-svg">${FLAGS[code]}</span>${code}`;
+  b.dataset.code=code;
+  b.onclick=()=>adapt(code);
+  countriesEl.appendChild(b);
+});
+const modsEl=$("mods");
+MODULES.forEach(([icon,name,on])=>{
+  const b=document.createElement("button");
+  b.type="button";
+  b.className="mod"+(on?" on":"");
+  b.innerHTML=`<svg class="ico"><use href="#${icon}"/></svg><small>${name}</small>`;
+  b.title=name;
+  b.onclick=()=>{
+    b.classList.toggle("on");
+    updateCount();
+    logLine(t(b.classList.contains("on")?"logOn":"logOff",{name}));
+  };
+  modsEl.appendChild(b);
+});
+function updateCount(){
+  $("modCount").textContent = modsEl.querySelectorAll(".mod.on").length+"/8";
+}
+function logLine(text){
+  const log=$("log");
+  const lines=log.textContent.split("\n").filter(Boolean);
+  lines.push(text);
+  log.innerHTML=lines.slice(-4).map((l,i,a)=>
+    i===a.length-1?l:`<span class="dim">${l}</span>`).join("\n");
+}
+function setText(id,value){
+  const el=$(id); el.textContent=value;
+  el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+}
+function syncCompare(d){
+  $("badIp").textContent=d.short;
+  $("goodIp").textContent=d.short;
+  $("goodTz").textContent=d.tz+" · "+d.utc;
+  $("goodLocale").textContent=d.locale;
+  $("goodGeo").textContent=t("geoMatch",{city:d.city.split(",")[0]});
+}
+function adapt(code){
+  current=code;
+  const d=EXITS[code];
+  document.querySelectorAll(".country").forEach(b=>b.classList.toggle("active",b.dataset.code===code));
+  const ext=$("ext");
+  ext.classList.remove("scanning"); void ext.offsetWidth; ext.classList.add("scanning");
+  timers.forEach(clearTimeout); timers=[];
+  $("log").innerHTML="";
+  const steps=[
+    [80,  ()=>logLine(t("logDetect"))],
+    [430, ()=>{ $("flag").innerHTML=FLAGS[code];
+                setText("city",d.city); setText("cc",code);
+                setText("ip",d.ip); setText("isp",d.isp);
+                logLine(t("logExit",{ip:d.ip,city:d.city})); }],
+    [790, ()=>{ setText("tz",d.tz); setText("utc",d.utc); setText("locale",d.locale);
+                logLine(t("logTz",{tz:d.tz,locale:d.locale})); }],
+    [1130,()=>{ setText("statusText","Protected · Blended with "+code);
+                setText("fingerprint","Real · "+d.fp);
+                logLine(t("logSeal")); syncCompare(d); }],
+    [1430,()=>logLine(t("logDone",{code}))]
+  ];
+  steps.forEach(([ms,fn])=>timers.push(setTimeout(fn,ms)));
+}
+$("refresh").onclick=()=>adapt(current);
+updateCount();
+
+/* ================= Init ================= */
+let saved=null;
+try{ saved=localStorage.getItem("tardi-lang"); }catch(e){}
+applyLang(saved==="fa" ? "fa" : "en");
+adapt("GB");
+
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}
+}),{threshold:.1});
+document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
+</script>
 </body>
 </html>
