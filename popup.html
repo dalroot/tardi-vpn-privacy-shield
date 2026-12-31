@@ -77,6 +77,53 @@
       </div>
     </section>
 
+    <!-- Collapsible Location & Timezone Override (Local Profile Only) -->
+    <section class="card accordion-card" id="overrideCard">
+      <button type="button" class="accordion-trigger" id="overrideTrigger" aria-expanded="false">
+        <div class="trigger-left">
+          <span class="trigger-title">Location Override</span>
+        </div>
+        <div class="trigger-right">
+          <span class="proxy-pill" id="overrideStatusPill">Auto (IP)</span>
+          <svg viewBox="0 0 24 24" class="chevron" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </div>
+      </button>
+
+      <div class="accordion-body" id="overrideBody">
+        <div class="proxy-form">
+          <select id="overrideCountry" class="proxy-input override-select" aria-label="Country preset">
+            <option value="JP">Japan (JP) — Asia/Tokyo</option>
+            <option value="NL">Netherlands (NL) — Europe/Amsterdam</option>
+            <option value="US">United States (US) — America/New_York</option>
+            <option value="GB">United Kingdom (GB) — Europe/London</option>
+            <option value="DE">Germany (DE) — Europe/Berlin</option>
+            <option value="FR">France (FR) — Europe/Paris</option>
+            <option value="SG">Singapore (SG) — Asia/Singapore</option>
+            <option value="CA">Canada (CA) — America/Toronto</option>
+            <option value="AU">Australia (AU) — Australia/Sydney</option>
+            <option value="KR">South Korea (KR) — Asia/Seoul</option>
+            <option value="HK">Hong Kong (HK) — Asia/Hong_Kong</option>
+            <option value="CH">Switzerland (CH) — Europe/Zurich</option>
+            <option value="SE">Sweden (SE) — Europe/Stockholm</option>
+            <option value="FI">Finland (FI) — Europe/Helsinki</option>
+            <option value="TR">Türkiye (TR) — Europe/Istanbul</option>
+            <option value="AE">UAE (AE) — Asia/Dubai</option>
+          </select>
+
+          <input id="overrideTz" class="proxy-input" type="text" placeholder="IANA Timezone (e.g. Asia/Tokyo)" autocomplete="off" spellcheck="false" />
+
+          <p class="proxy-hint">Pins Timezone, Locale &amp; Geolocation for this Chrome profile only.</p>
+
+          <div class="proxy-actions">
+            <button type="button" class="proxy-btn primary" id="overrideApplyBtn">Pin Location</button>
+            <button type="button" class="proxy-btn ghost" id="overrideResetBtn" disabled>Auto (IP)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Collapsible Proxy Tunnel -->
     <section class="card accordion-card" id="proxyCard">
       <button type="button" class="accordion-trigger" id="proxyTrigger" aria-expanded="false">
@@ -256,7 +303,7 @@
         <span class="footer-dot" id="footerDot"></span>
         <span id="updatedVal">Synced just now</span>
       </div>
-      <span class="footer-ver">v1.0</span>
+      <span class="footer-ver">v1.2.0</span>
     </footer>
   </div>
   <script src="popup.js"></script>

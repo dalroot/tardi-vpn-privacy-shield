@@ -9,6 +9,25 @@ const TOGGLE_KEYS = [
   "deepEngine"
 ];
 
+const OVERRIDE_DEFAULT_TZ = {
+  JP: "Asia/Tokyo",
+  NL: "Europe/Amsterdam",
+  US: "America/New_York",
+  GB: "Europe/London",
+  DE: "Europe/Berlin",
+  FR: "Europe/Paris",
+  SG: "Asia/Singapore",
+  CA: "America/Toronto",
+  AU: "Australia/Sydney",
+  KR: "Asia/Seoul",
+  HK: "Asia/Hong_Kong",
+  CH: "Europe/Zurich",
+  SE: "Europe/Stockholm",
+  FI: "Europe/Helsinki",
+  TR: "Europe/Istanbul",
+  AE: "Asia/Dubai"
+};
+
 let currentEnabled = true;
 let currentSettings = {};
 let currentWhitelist = [];
@@ -101,8 +120,36 @@ function renderState(state) {
   document.getElementById("updatedVal").textContent = formatRelativeTime(profile?.updatedAt);
 
   renderBypassButton();
+  renderOverrideState();
   renderProxyState();
   renderIdentityState();
+}
+
+function renderOverrideState() {
+  const ov = currentSettings.manualOverride || {};
+  const pill = document.getElementById("overrideStatusPill");
+  const resetBtn = document.getElementById("overrideResetBtn");
+  const active = Boolean(currentEnabled && ov.enabled);
+
+  if (active) {
+    pill.textContent = `Manual • ${(ov.countryCode || "JP").toUpperCase()}`;
+    pill.className = "proxy-pill on";
+    resetBtn.disabled = false;
+  } else {
+    pill.textContent = ov.enabled && !currentEnabled ? "Paused" : "Auto (IP)";
+    pill.className = "proxy-pill";
+    resetBtn.disabled = !ov.enabled;
+  }
+
+  const countryEl = document.getElementById("overrideCountry");
+  const tzEl = document.getElementById("overrideTz");
+  const cc = (ov.countryCode || "JP").toUpperCase();
+  if (!countryEl.matches(":focus") && OVERRIDE_DEFAULT_TZ[cc]) {
+    countryEl.value = cc;
+  }
+  if (!tzEl.matches(":focus")) {
+    tzEl.value = ov.timezone || OVERRIDE_DEFAULT_TZ[cc] || "Asia/Tokyo";
+  }
 }
 
 function renderIdentityState() {
@@ -204,6 +251,53 @@ document.addEventListener("DOMContentLoaded", () => {
     const trigger = document.getElementById("modulesTrigger");
     const isOpen = card.classList.toggle("open");
     trigger.setAttribute("aria-expanded", String(isOpen));
+  });
+
+  document.getElementById("overrideTrigger").addEventListener("click", () => {
+    const card = document.getElementById("overrideCard");
+    const trigger = document.getElementById("overrideTrigger");
+    const isOpen = card.classList.toggle("open");
+    trigger.setAttribute("aria-expanded", String(isOpen));
+  });
+
+  document.getElementById("overrideCountry").addEventListener("change", (e) => {
+    const cc = e.target.value;
+    const tzEl = document.getElementById("overrideTz");
+    if (OVERRIDE_DEFAULT_TZ[cc]) {
+      tzEl.value = OVERRIDE_DEFAULT_TZ[cc];
+    }
+  });
+
+  document.getElementById("overrideApplyBtn").addEventListener("click", () => {
+    const countryCode = document.getElementById("overrideCountry").value || "JP";
+    const timezone = document.getElementById("overrideTz").value.trim() || OVERRIDE_DEFAULT_TZ[countryCode] || "Asia/Tokyo";
+    chrome.runtime.sendMessage(
+      {
+        type: "UPDATE_SETTINGS",
+        settings: {
+          enabled: true,
+          manualOverride: {
+            enabled: true,
+            countryCode,
+            timezone
+          }
+        }
+      },
+      renderState
+    );
+  });
+
+  document.getElementById("overrideResetBtn").addEventListener("click", () => {
+    const prev = currentSettings.manualOverride || {};
+    chrome.runtime.sendMessage(
+      {
+        type: "UPDATE_SETTINGS",
+        settings: {
+          manualOverride: { ...prev, enabled: false }
+        }
+      },
+      renderState
+    );
   });
 
   document.getElementById("proxyTrigger").addEventListener("click", () => {

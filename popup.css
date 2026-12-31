@@ -735,3 +735,12 @@ body {
   flex: 0 0 auto;
   padding: 6px 12px;
 }
+
+.override-select {
+  cursor: pointer;
+}
+
+.override-select option {
+  background: #11151f;
+  color: #f4f4f5;
+}

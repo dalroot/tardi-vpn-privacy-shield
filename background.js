@@ -19,6 +19,11 @@ const DEFAULT_SETTINGS = {
     spoofFingerprint: true,
     spoofHardware: false
   },
+  manualOverride: {
+    enabled: false,
+    countryCode: "JP",
+    timezone: "Asia/Tokyo"
+  },
   proxy: {
     enabled: false,
     scheme: "socks5",
@@ -606,12 +611,57 @@ if (chrome.webRequest && chrome.webRequest.onAuthRequired) {
   );
 }
 
+const MANUAL_LOCATION_PRESETS = {
+  JP: { city: "Tokyo", tz: "Asia/Tokyo", lat: 35.6762, lon: 139.6503 },
+  NL: { city: "Amsterdam", tz: "Europe/Amsterdam", lat: 52.3676, lon: 4.9041 },
+  US: { city: "New York", tz: "America/New_York", lat: 40.7128, lon: -74.006 },
+  GB: { city: "London", tz: "Europe/London", lat: 51.5074, lon: -0.1278 },
+  DE: { city: "Frankfurt", tz: "Europe/Berlin", lat: 50.1109, lon: 8.6821 },
+  FR: { city: "Paris", tz: "Europe/Paris", lat: 48.8566, lon: 2.3522 },
+  SG: { city: "Singapore", tz: "Asia/Singapore", lat: 1.3521, lon: 103.8198 },
+  CA: { city: "Toronto", tz: "America/Toronto", lat: 43.6532, lon: -79.3832 },
+  AU: { city: "Sydney", tz: "Australia/Sydney", lat: -33.8688, lon: 151.2093 },
+  KR: { city: "Seoul", tz: "Asia/Seoul", lat: 37.5665, lon: 126.978 },
+  HK: { city: "Hong Kong", tz: "Asia/Hong_Kong", lat: 22.3193, lon: 114.1694 },
+  CH: { city: "Zurich", tz: "Europe/Zurich", lat: 47.3769, lon: 8.5417 },
+  SE: { city: "Stockholm", tz: "Europe/Stockholm", lat: 59.3293, lon: 18.0686 },
+  FI: { city: "Helsinki", tz: "Europe/Helsinki", lat: 60.1699, lon: 24.9384 },
+  TR: { city: "Istanbul", tz: "Europe/Istanbul", lat: 41.0082, lon: 28.9784 },
+  AE: { city: "Dubai", tz: "Asia/Dubai", lat: 25.2048, lon: 55.2708 }
+};
+
+function applyManualOverride(detectedProfile, settings) {
+  const ov = settings.manualOverride;
+  if (!ov || !ov.enabled) {
+    return detectedProfile;
+  }
+  const cc = (ov.countryCode || "JP").toUpperCase();
+  const preset = MANUAL_LOCATION_PRESETS[cc] || null;
+  const tz = validateTimezone((ov.timezone || "").trim() || preset?.tz, cc);
+  return {
+    ip: detectedProfile?.ip || "",
+    isp: detectedProfile?.isp || "",
+    country: self.COUNTRY_DATA?.[cc]?.name || cc,
+    countryCode: cc,
+    city: preset?.city || "",
+    latitude: preset ? preset.lat : (detectedProfile?.latitude ?? null),
+    longitude: preset ? preset.lon : (detectedProfile?.longitude ?? null),
+    timezone: tz,
+    utcOffset: getUtcOffsetLabel(tz),
+    lang: getLangForCountry(cc),
+    provider: "manual",
+    isManual: true,
+    updatedAt: Date.now()
+  };
+}
+
 async function syncAll(forceIpRefresh = false) {
-  const stored = await chrome.storage.local.get(["settings", "profile"]);
+  const stored = await chrome.storage.local.get(["settings", "profile", "detectedProfile"]);
   const settings = {
     ...DEFAULT_SETTINGS,
     ...(stored.settings || {}),
     identity: { ...DEFAULT_SETTINGS.identity, ...(stored.settings?.identity || {}) },
+    manualOverride: { ...DEFAULT_SETTINGS.manualOverride, ...(stored.settings?.manualOverride || {}) },
     proxy: { ...DEFAULT_SETTINGS.proxy, ...(stored.settings?.proxy || {}) }
   };
   if (!settings.identity.seed) {
@@ -625,17 +675,19 @@ async function syncAll(forceIpRefresh = false) {
   };
   await applyProxySettings(settings);
 
-  let profile = stored.profile || null;
+  let detectedProfile = stored.detectedProfile || (stored.profile && !stored.profile.isManual ? stored.profile : null);
 
-  if (forceIpRefresh || !profile || Date.now() - (profile.updatedAt || 0) > 45000) {
+  if (forceIpRefresh || !detectedProfile || Date.now() - (detectedProfile.updatedAt || 0) > 45000) {
     try {
-      profile = await fetchIpProfile();
+      detectedProfile = await fetchIpProfile();
     } catch (e) {
       // Keep previous profile if offline
     }
   }
 
-  await chrome.storage.local.set({ settings, profile });
+  const profile = applyManualOverride(detectedProfile, settings);
+
+  await chrome.storage.local.set({ settings, profile, detectedProfile });
   await applyWebRTCPolicy(settings);
   await applyDynamicNetworkRules(settings, profile);
   await syncDebuggerTabs(settings, profile);

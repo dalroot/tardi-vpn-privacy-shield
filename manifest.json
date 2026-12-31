@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "TARDI — Privacy Shield",
   "short_name": "TARDI",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "Resilient privacy adaptation. Detects VPN exit IP, blocks WebRTC leaks, and syncs browser timezone, language, and geolocation.",
   "permissions": [
     "privacy",
